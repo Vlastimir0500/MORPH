@@ -1,0 +1,59 @@
+name: Publish MORPH engineering atlas
+on:
+  push:
+    branches: [docs/engineering-observatory]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: morph-engineering-atlas-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the immutable hardware evidence baseline
+        working-directory: .
+        run: |
+          git fetch --no-tags --depth=1 origin refs/tags/morph-x-m6-v0.7:refs/tags/morph-x-m6-v0.7
+          test "$(git rev-parse 'refs/tags/morph-x-m6-v0.7^{commit}')" = f61366b14cb5677476c5b029c5d621502015c400
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.1'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: node scripts/evidence/extract.mjs --check --git
+      - run: python -B scripts/evidence/test_evidence.py
+      - run: python -B scripts/protocol/extract.py --check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Publish atlas
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
