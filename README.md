@@ -545,7 +545,7 @@ docs/                      ISA, capture format, specs; docs/assets/ holds README
 
 ## 16. Licence and citation
 
-Original MORPH work is licensed under the [Apache License 2.0](LICENSE). Third-party material keeps its own licence; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The use of AI assistance in this project is described in [docs/AI_ASSISTANCE_DISCLOSURE.md](docs/AI_ASSISTANCE_DISCLOSURE.md).
+Original MORPH work is licensed under the [Apache License 2.0](LICENSE). Third-party material keeps its own licence; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ```bibtex
 @misc{morph2026,
