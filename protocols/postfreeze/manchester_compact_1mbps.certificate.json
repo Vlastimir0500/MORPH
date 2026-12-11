@@ -1,0 +1,137 @@
+{
+  "schema": "morph-temporal-certificate/1",
+  "spec_name": "manchester_compact_1000000bps_4bytes",
+  "clock_hz": 50000000,
+  "template_sha256": "19e5280fe1c625a169d91d2267e20c5d8f5b4f2ed12f5a3693f9b6c7fa3c972f",
+  "template": "DRIVE 0, 0                ; @idle\nWAIT {pre}\nLOAD_IMM 0x66\nm0: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m0\nLOAD_IMM 0x99\nm1: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m1\nLOAD_IMM 0xA5\nm2: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m2\nLOAD_IMM 0x5A\nm3: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m3\nLOAD_IMM 0xAA\nm4: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m4\nLOAD_IMM 0x55\nm5: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m5\nLOAD_IMM 0x55\nm6: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m6\nLOAD_IMM 0xAA\nm7: DRIVE_SHIFT 0       ; @half\nWAIT {h}\nLOOP 8, m7\nDRIVE 0, 0                ; @half\nHALT\n",
+  "spec": {
+    "name": "manchester_compact_1000000bps_4bytes",
+    "clock_hz": 50000000,
+    "source": "IEEE 802.3 Manchester convention; +/-5% half-bit tolerance chosen for this demo",
+    "constraints": [
+      {
+        "id": "HALF_BIT",
+        "from": "half",
+        "to": "half",
+        "min_ns": 475.0,
+        "max_ns": 525.0,
+        "target_ns": 500.0
+      }
+    ]
+  },
+  "parameters": [
+    "pre",
+    "h"
+  ],
+  "domains": {
+    "pre": [
+      0,
+      255
+    ],
+    "h": [
+      0,
+      255
+    ]
+  },
+  "resource": {
+    "program_words": 36,
+    "memory_words": 64,
+    "passed": true
+  },
+  "paths": 1,
+  "path_outcomes": [
+    "HALT"
+  ],
+  "missing_required": [],
+  "constraint_instances": 2,
+  "solver_status": "FEASIBLE_OPTIMAL",
+  "status": "FEASIBLE",
+  "assignment": {
+    "pre": 127,
+    "h": 18
+  },
+  "total_target_error_cycles": 2.0,
+  "program": "DRIVE 0, 0                ; @idle\nWAIT 127\nLOAD_IMM 0x66\nm0: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m0\nLOAD_IMM 0x99\nm1: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m1\nLOAD_IMM 0xA5\nm2: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m2\nLOAD_IMM 0x5A\nm3: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m3\nLOAD_IMM 0xAA\nm4: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m4\nLOAD_IMM 0x55\nm5: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m5\nLOAD_IMM 0x55\nm6: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m6\nLOAD_IMM 0xAA\nm7: DRIVE_SHIFT 0       ; @half\nWAIT 18\nLOOP 8, m7\nDRIVE 0, 0                ; @half\nHALT\n",
+  "words_hex": [
+    "1000",
+    "307F",
+    "A066",
+    "C000",
+    "3012",
+    "9203",
+    "A099",
+    "C000",
+    "3012",
+    "9207",
+    "A0A5",
+    "C000",
+    "3012",
+    "920B",
+    "A05A",
+    "C000",
+    "3012",
+    "920F",
+    "A0AA",
+    "C000",
+    "3012",
+    "9213",
+    "A055",
+    "C000",
+    "3012",
+    "9217",
+    "A055",
+    "C000",
+    "3012",
+    "921B",
+    "A0AA",
+    "C000",
+    "3012",
+    "921F",
+    "1000",
+    "0000"
+  ],
+  "program_sha256": "ac4e7df5ac8b94686c6e72e614c108830c1efc48bdb899ba3db6d1193b20450e",
+  "checks": [
+    {
+      "constraint": "HALF_BIT",
+      "gap": "6 + p:h",
+      "gap_range": [
+        24,
+        24
+      ],
+      "window": [
+        24,
+        26
+      ],
+      "target": 25,
+      "occurrences": 57,
+      "witness": [
+        0,
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "HALF_BIT",
+      "gap": "8 + p:h",
+      "gap_range": [
+        26,
+        26
+      ],
+      "window": [
+        24,
+        26
+      ],
+      "target": 25,
+      "occurrences": 7,
+      "witness": [
+        0,
+        8,
+        9
+      ],
+      "passed": true
+    }
+  ],
+  "max_abs_target_error_cycles": 1
+}

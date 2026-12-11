@@ -1,0 +1,145 @@
+{
+  "schema": "morph-temporal-certificate/1",
+  "spec_name": "manchester_exact_1000000bps_1bytes",
+  "clock_hz": 50000000,
+  "template_sha256": "df8a70a267d6f4a038d868f16e96d4b23f9c96c9f9a3ebee1f4a78dbc3e5b6b1",
+  "template": "DRIVE 0, 0                ; @idle\nWAIT {pre}\nLOAD_IMM 0x66\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {hb}\nLOAD_IMM 0x99\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE_SHIFT 0          ; @half\nWAIT {h}\nDRIVE 0, 0                ; @half\nHALT\n",
+  "spec": {
+    "name": "manchester_exact_1000000bps_1bytes",
+    "clock_hz": 50000000,
+    "source": "IEEE 802.3 Manchester convention; +/-5% half-bit tolerance chosen for this demo",
+    "constraints": [
+      {
+        "id": "HALF_BIT",
+        "from": "half",
+        "to": "half",
+        "min_ns": 475.0,
+        "max_ns": 525.0,
+        "target_ns": 500.0
+      }
+    ]
+  },
+  "parameters": [
+    "pre",
+    "h",
+    "hb"
+  ],
+  "domains": {
+    "pre": [
+      0,
+      255
+    ],
+    "h": [
+      0,
+      255
+    ],
+    "hb": [
+      0,
+      255
+    ]
+  },
+  "resource": {
+    "program_words": 38,
+    "memory_words": 64,
+    "passed": true
+  },
+  "paths": 1,
+  "path_outcomes": [
+    "HALT"
+  ],
+  "missing_required": [],
+  "constraint_instances": 2,
+  "solver_status": "FEASIBLE_OPTIMAL",
+  "status": "FEASIBLE",
+  "assignment": {
+    "pre": 127,
+    "h": 21,
+    "hb": 19
+  },
+  "total_target_error_cycles": 0.0,
+  "program": "DRIVE 0, 0                ; @idle\nWAIT 127\nLOAD_IMM 0x66\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 19\nLOAD_IMM 0x99\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE_SHIFT 0          ; @half\nWAIT 21\nDRIVE 0, 0                ; @half\nHALT\n",
+  "words_hex": [
+    "1000",
+    "307F",
+    "A066",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3013",
+    "A099",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "C000",
+    "3015",
+    "1000",
+    "0000"
+  ],
+  "program_sha256": "1c446dc7c2acfe51fd3cd23ca322b2c4474b6fe86d6a15950b0fc72151e11c96",
+  "checks": [
+    {
+      "constraint": "HALF_BIT",
+      "gap": "4 + p:h",
+      "gap_range": [
+        25,
+        25
+      ],
+      "window": [
+        24,
+        26
+      ],
+      "target": 25,
+      "occurrences": 15,
+      "witness": [
+        0,
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "HALF_BIT",
+      "gap": "6 + p:hb",
+      "gap_range": [
+        25,
+        25
+      ],
+      "window": [
+        24,
+        26
+      ],
+      "target": 25,
+      "occurrences": 1,
+      "witness": [
+        0,
+        8,
+        9
+      ],
+      "passed": true
+    }
+  ],
+  "max_abs_target_error_cycles": 0
+}

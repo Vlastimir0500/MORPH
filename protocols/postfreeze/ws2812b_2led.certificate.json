@@ -1,0 +1,290 @@
+{
+  "schema": "morph-temporal-certificate/1",
+  "spec_name": "ws2812b_6bytes",
+  "clock_hz": 50000000,
+  "template_sha256": "1be5b5412da65e50cb096d17990f1e2a4d5234d2798ec6bb70e2934b36fefd6d",
+  "template": "DRIVE 0, 0                ; @reset\nrst: WAIT 255\nLOOP 56, rst\nLOAD_IMM 0x12\nb0: DRIVE 0, 1       ; @hi[msb]\nWAIT {th}\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT {tm}\nDRIVE 0, 0                ; @lo[last]\nWAIT {tl}\nLOOP 8, b0\nLOAD_IMM 0x34\nb1: DRIVE 0, 1       ; @hi[msb]\nWAIT {th}\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT {tm}\nDRIVE 0, 0                ; @lo[last]\nWAIT {tl}\nLOOP 8, b1\nLOAD_IMM 0x56\nb2: DRIVE 0, 1       ; @hi[msb]\nWAIT {th}\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT {tm}\nDRIVE 0, 0                ; @lo[last]\nWAIT {tl}\nLOOP 8, b2\nLOAD_IMM 0xA5\nb3: DRIVE 0, 1       ; @hi[msb]\nWAIT {th}\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT {tm}\nDRIVE 0, 0                ; @lo[last]\nWAIT {tl}\nLOOP 8, b3\nLOAD_IMM 0x0F\nb4: DRIVE 0, 1       ; @hi[msb]\nWAIT {th}\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT {tm}\nDRIVE 0, 0                ; @lo[last]\nWAIT {tl}\nLOOP 8, b4\nLOAD_IMM 0xF0\nb5: DRIVE 0, 1       ; @hi[msb]\nWAIT {th}\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT {tm}\nDRIVE 0, 0                ; @lo[last]\nWAIT {tl}\nLOOP 8, b5\nHALT                          ; @latch\n",
+  "spec": {
+    "name": "ws2812b_6bytes",
+    "clock_hz": 50000000,
+    "source": "Worldsemi WS2812B datasheet, data transfer time table",
+    "constraints": [
+      {
+        "id": "T0H",
+        "from": "hi.0",
+        "to": "ds",
+        "min_ns": 250,
+        "max_ns": 550,
+        "target_ns": 400
+      },
+      {
+        "id": "T1H",
+        "from": "hi.1",
+        "to": "lo",
+        "min_ns": 650,
+        "max_ns": 950,
+        "target_ns": 800
+      },
+      {
+        "id": "T0L",
+        "from": "ds.0",
+        "to": "hi",
+        "min_ns": 700,
+        "max_ns": 1000,
+        "target_ns": 850
+      },
+      {
+        "id": "T1L",
+        "from": "lo.1",
+        "to": "hi",
+        "min_ns": 300,
+        "max_ns": 600,
+        "target_ns": 450
+      },
+      {
+        "id": "RES",
+        "from": "reset",
+        "to": "hi",
+        "min_ns": 280000,
+        "max_ns": 10000000
+      }
+    ]
+  },
+  "parameters": [
+    "th",
+    "tm",
+    "tl"
+  ],
+  "domains": {
+    "th": [
+      0,
+      255
+    ],
+    "tm": [
+      0,
+      255
+    ],
+    "tl": [
+      0,
+      255
+    ]
+  },
+  "resource": {
+    "program_words": 52,
+    "memory_words": 64,
+    "passed": true
+  },
+  "paths": 1,
+  "path_outcomes": [
+    "HALT"
+  ],
+  "missing_required": [],
+  "constraint_instances": 7,
+  "solver_status": "FEASIBLE_OPTIMAL",
+  "status": "FEASIBLE",
+  "assignment": {
+    "th": 16,
+    "tm": 16,
+    "tl": 15
+  },
+  "total_target_error_cycles": 4.0,
+  "program": "DRIVE 0, 0                ; @reset\nrst: WAIT 255\nLOOP 56, rst\nLOAD_IMM 0x12\nb0: DRIVE 0, 1       ; @hi[msb]\nWAIT 16\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT 16\nDRIVE 0, 0                ; @lo[last]\nWAIT 15\nLOOP 8, b0\nLOAD_IMM 0x34\nb1: DRIVE 0, 1       ; @hi[msb]\nWAIT 16\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT 16\nDRIVE 0, 0                ; @lo[last]\nWAIT 15\nLOOP 8, b1\nLOAD_IMM 0x56\nb2: DRIVE 0, 1       ; @hi[msb]\nWAIT 16\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT 16\nDRIVE 0, 0                ; @lo[last]\nWAIT 15\nLOOP 8, b2\nLOAD_IMM 0xA5\nb3: DRIVE 0, 1       ; @hi[msb]\nWAIT 16\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT 16\nDRIVE 0, 0                ; @lo[last]\nWAIT 15\nLOOP 8, b3\nLOAD_IMM 0x0F\nb4: DRIVE 0, 1       ; @hi[msb]\nWAIT 16\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT 16\nDRIVE 0, 0                ; @lo[last]\nWAIT 15\nLOOP 8, b4\nLOAD_IMM 0xF0\nb5: DRIVE 0, 1       ; @hi[msb]\nWAIT 16\nDRIVE_SHIFT 0             ; @ds[last]\nWAIT 16\nDRIVE 0, 0                ; @lo[last]\nWAIT 15\nLOOP 8, b5\nHALT                          ; @latch\n",
+  "words_hex": [
+    "1000",
+    "30FF",
+    "9E01",
+    "A012",
+    "1001",
+    "3010",
+    "C000",
+    "3010",
+    "1000",
+    "300F",
+    "9204",
+    "A034",
+    "1001",
+    "3010",
+    "C000",
+    "3010",
+    "1000",
+    "300F",
+    "920C",
+    "A056",
+    "1001",
+    "3010",
+    "C000",
+    "3010",
+    "1000",
+    "300F",
+    "9214",
+    "A0A5",
+    "1001",
+    "3010",
+    "C000",
+    "3010",
+    "1000",
+    "300F",
+    "921C",
+    "A00F",
+    "1001",
+    "3010",
+    "C000",
+    "3010",
+    "1000",
+    "300F",
+    "9224",
+    "A0F0",
+    "1001",
+    "3010",
+    "C000",
+    "3010",
+    "1000",
+    "300F",
+    "922C",
+    "0000"
+  ],
+  "program_sha256": "20245289908623b8311f7f46146e2902e5720fd4774b4494440e403c882308f4",
+  "checks": [
+    {
+      "constraint": "T0H",
+      "gap": "4 + p:th",
+      "gap_range": [
+        20,
+        20
+      ],
+      "window": [
+        13,
+        27
+      ],
+      "target": 20,
+      "occurrences": 27,
+      "witness": [
+        0,
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "T1H",
+      "gap": "8 + p:th + p:tm",
+      "gap_range": [
+        40,
+        40
+      ],
+      "window": [
+        33,
+        47
+      ],
+      "target": 40,
+      "occurrences": 21,
+      "witness": [
+        0,
+        10,
+        12
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "T0L",
+      "gap": "10 + p:tl + p:tm",
+      "gap_range": [
+        41,
+        41
+      ],
+      "window": [
+        35,
+        50
+      ],
+      "target": 42,
+      "occurrences": 23,
+      "witness": [
+        0,
+        2,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "T0L",
+      "gap": "12 + p:tl + p:tm",
+      "gap_range": [
+        43,
+        43
+      ],
+      "window": [
+        35,
+        50
+      ],
+      "target": 42,
+      "occurrences": 3,
+      "witness": [
+        0,
+        23,
+        25
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "T1L",
+      "gap": "6 + p:tl",
+      "gap_range": [
+        21,
+        21
+      ],
+      "window": [
+        15,
+        30
+      ],
+      "target": 22,
+      "occurrences": 19,
+      "witness": [
+        0,
+        12,
+        13
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "T1L",
+      "gap": "8 + p:tl",
+      "gap_range": [
+        23,
+        23
+      ],
+      "window": [
+        15,
+        30
+      ],
+      "target": 22,
+      "occurrences": 2,
+      "witness": [
+        0,
+        96,
+        97
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "RES",
+      "gap": "14508",
+      "gap_range": [
+        14508,
+        14508
+      ],
+      "window": [
+        14000,
+        500000
+      ],
+      "target": null,
+      "occurrences": 1,
+      "witness": [
+        0,
+        0,
+        1
+      ],
+      "passed": true
+    }
+  ],
+  "max_abs_target_error_cycles": 1
+}

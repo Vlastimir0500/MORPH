@@ -1,0 +1,271 @@
+{
+  "schema": "morph-temporal-certificate/1",
+  "spec_name": "dmx512_6slots",
+  "clock_hz": 50000000,
+  "template_sha256": "0ae31c500b784d22eb3e83f7c22a78c97d29f946e10502984f4b92ce5739f057",
+  "template": "DRIVE 0, 1             ; @idle\nDRIVE 0, 0             ; @break\nbrk: WAIT 255\nLOOP 20, brk\nDRIVE 0, 1             ; @mab\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT {mab}\nLOAD_IMM 0x00\nDRIVE 0, 0             ; @start\nWAIT {sb}\nd0: DRIVE_SHIFT 0       ; @bit\nWAIT {db}\nLOOP 8, d0\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT {st}\nLOAD_IMM 0xFF\nDRIVE 0, 0             ; @start\nWAIT {sb}\nd1: DRIVE_SHIFT 0       ; @bit\nWAIT {db}\nLOOP 8, d1\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT {st}\nLOAD_IMM 0x01\nDRIVE 0, 0             ; @start\nWAIT {sb}\nd2: DRIVE_SHIFT 0       ; @bit\nWAIT {db}\nLOOP 8, d2\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT {st}\nLOAD_IMM 0x80\nDRIVE 0, 0             ; @start\nWAIT {sb}\nd3: DRIVE_SHIFT 0       ; @bit\nWAIT {db}\nLOOP 8, d3\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT {st}\nLOAD_IMM 0x7E\nDRIVE 0, 0             ; @start\nWAIT {sb}\nd4: DRIVE_SHIFT 0       ; @bit\nWAIT {db}\nLOOP 8, d4\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT {st}\nLOAD_IMM 0xC3\nDRIVE 0, 0             ; @start\nWAIT {sb}\nd5: DRIVE_SHIFT 0       ; @bit\nWAIT {db}\nLOOP 8, d5\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT {st}\nHALT\n",
+  "spec": {
+    "name": "dmx512_6slots",
+    "clock_hz": 50000000,
+    "source": "ANSI E1.11 DMX512-A transmitter timing",
+    "constraints": [
+      {
+        "id": "BREAK",
+        "from": "break",
+        "to": "mab",
+        "min_ns": 92000,
+        "max_ns": 1000000
+      },
+      {
+        "id": "MAB",
+        "from": "mab",
+        "to": "start",
+        "min_ns": 12000,
+        "max_ns": 1000000,
+        "target_ns": 16000
+      },
+      {
+        "id": "START_BIT",
+        "from": "start",
+        "to": "bit",
+        "min_ns": 3920,
+        "max_ns": 4080,
+        "target_ns": 4000
+      },
+      {
+        "id": "DATA_BIT",
+        "from": "bit",
+        "to": [
+          "bit",
+          "stop"
+        ],
+        "min_ns": 3920,
+        "max_ns": 4080,
+        "target_ns": 4000
+      },
+      {
+        "id": "STOP_BITS",
+        "from": "stop",
+        "to": "start",
+        "min_ns": 7840,
+        "max_ns": 8160,
+        "target_ns": 8000
+      }
+    ]
+  },
+  "parameters": [
+    "mab",
+    "sb",
+    "db",
+    "st"
+  ],
+  "domains": {
+    "mab": [
+      0,
+      255
+    ],
+    "sb": [
+      0,
+      255
+    ],
+    "db": [
+      0,
+      255
+    ],
+    "st": [
+      0,
+      255
+    ]
+  },
+  "resource": {
+    "program_words": 64,
+    "memory_words": 64,
+    "passed": true
+  },
+  "paths": 1,
+  "path_outcomes": [
+    "HALT"
+  ],
+  "missing_required": [],
+  "constraint_instances": 5,
+  "solver_status": "FEASIBLE_OPTIMAL",
+  "status": "FEASIBLE",
+  "assignment": {
+    "mab": 23,
+    "sb": 196,
+    "db": 194,
+    "st": 137
+  },
+  "total_target_error_cycles": 0.0,
+  "program": "DRIVE 0, 1             ; @idle\nDRIVE 0, 0             ; @break\nbrk: WAIT 255\nLOOP 20, brk\nDRIVE 0, 1             ; @mab\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 23\nLOAD_IMM 0x00\nDRIVE 0, 0             ; @start\nWAIT 196\nd0: DRIVE_SHIFT 0       ; @bit\nWAIT 194\nLOOP 8, d0\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT 137\nLOAD_IMM 0xFF\nDRIVE 0, 0             ; @start\nWAIT 196\nd1: DRIVE_SHIFT 0       ; @bit\nWAIT 194\nLOOP 8, d1\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT 137\nLOAD_IMM 0x01\nDRIVE 0, 0             ; @start\nWAIT 196\nd2: DRIVE_SHIFT 0       ; @bit\nWAIT 194\nLOOP 8, d2\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT 137\nLOAD_IMM 0x80\nDRIVE 0, 0             ; @start\nWAIT 196\nd3: DRIVE_SHIFT 0       ; @bit\nWAIT 194\nLOOP 8, d3\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT 137\nLOAD_IMM 0x7E\nDRIVE 0, 0             ; @start\nWAIT 196\nd4: DRIVE_SHIFT 0       ; @bit\nWAIT 194\nLOOP 8, d4\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT 137\nLOAD_IMM 0xC3\nDRIVE 0, 0             ; @start\nWAIT 196\nd5: DRIVE_SHIFT 0       ; @bit\nWAIT 194\nLOOP 8, d5\nDRIVE 0, 1             ; @stop\nWAIT 255\nWAIT 137\nHALT\n",
+  "words_hex": [
+    "1001",
+    "1000",
+    "30FF",
+    "9502",
+    "1001",
+    "30FF",
+    "30FF",
+    "30FF",
+    "3017",
+    "A000",
+    "1000",
+    "30C4",
+    "C000",
+    "30C2",
+    "920C",
+    "1001",
+    "30FF",
+    "3089",
+    "A0FF",
+    "1000",
+    "30C4",
+    "C000",
+    "30C2",
+    "9215",
+    "1001",
+    "30FF",
+    "3089",
+    "A001",
+    "1000",
+    "30C4",
+    "C000",
+    "30C2",
+    "921E",
+    "1001",
+    "30FF",
+    "3089",
+    "A080",
+    "1000",
+    "30C4",
+    "C000",
+    "30C2",
+    "9227",
+    "1001",
+    "30FF",
+    "3089",
+    "A07E",
+    "1000",
+    "30C4",
+    "C000",
+    "30C2",
+    "9230",
+    "1001",
+    "30FF",
+    "3089",
+    "A0C3",
+    "1000",
+    "30C4",
+    "C000",
+    "30C2",
+    "9239",
+    "1001",
+    "30FF",
+    "3089",
+    "0000"
+  ],
+  "program_sha256": "e343bbb5d395b881cb0440e605214208521184009b91d180a01d95cbe9d522df",
+  "checks": [
+    {
+      "constraint": "BREAK",
+      "gap": "5182",
+      "gap_range": [
+        5182,
+        5182
+      ],
+      "window": [
+        4600,
+        50000
+      ],
+      "target": null,
+      "occurrences": 1,
+      "witness": [
+        0,
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "MAB",
+      "gap": "777 + p:mab",
+      "gap_range": [
+        800,
+        800
+      ],
+      "window": [
+        600,
+        50000
+      ],
+      "target": 800,
+      "occurrences": 1,
+      "witness": [
+        0,
+        2,
+        3
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "START_BIT",
+      "gap": "4 + p:sb",
+      "gap_range": [
+        200,
+        200
+      ],
+      "window": [
+        196,
+        204
+      ],
+      "target": 200,
+      "occurrences": 6,
+      "witness": [
+        0,
+        3,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "DATA_BIT",
+      "gap": "6 + p:db",
+      "gap_range": [
+        200,
+        200
+      ],
+      "window": [
+        196,
+        204
+      ],
+      "target": 200,
+      "occurrences": 48,
+      "witness": [
+        0,
+        4,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "STOP_BITS",
+      "gap": "263 + p:st",
+      "gap_range": [
+        400,
+        400
+      ],
+      "window": [
+        392,
+        408
+      ],
+      "target": 400,
+      "occurrences": 5,
+      "witness": [
+        0,
+        12,
+        13
+      ],
+      "passed": true
+    }
+  ],
+  "max_abs_target_error_cycles": 0
+}

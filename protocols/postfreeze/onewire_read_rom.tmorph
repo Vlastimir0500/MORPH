@@ -1,0 +1,55 @@
+DRIVE 0, 0             ; @reset
+rl: WAIT 255
+WAIT 255
+LOOP 47, rl
+RELEASE 0              ; @release
+pw: WAIT {presence_wait}
+LOOP 14, pw
+SAMPLE 0               ; @presence_sample
+BRANCH_SAMPLE 1, absent
+rt: WAIT 255
+WAIT 255
+LOOP 40, rt
+LOAD_IMM 0xCC
+w: DRIVE 0, 0          ; @slot_w[msb]
+WAIT 255
+WAIT {w_low}
+OD_SHIFT 0              ; @w_data[last]
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT {w_hold}
+RELEASE 0              ; @w_end
+WAIT 255
+WAIT {w_rec}
+LOOP 8, w
+r: DRIVE 0, 0          ; @slot_r
+WAIT 255
+WAIT {r_low}
+RELEASE 0
+WAIT 255
+WAIT {r_samp}
+SAMPLE 0               ; @r_sample
+SHIFT
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT {r_tail}
+LOOP 8, r
+HALT                       ; @done
+absent: DRIVE 7, 1
+HALT

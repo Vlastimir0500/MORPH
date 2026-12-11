@@ -1,0 +1,64 @@
+DRIVE 0, 1             ; @idle
+DRIVE 0, 0             ; @break
+brk: WAIT 255
+LOOP 20, brk
+DRIVE 0, 1             ; @mab
+WAIT 255
+WAIT 255
+WAIT 255
+WAIT {mab}
+LOAD_IMM 0x00
+DRIVE 0, 0             ; @start
+WAIT {sb}
+d0: DRIVE_SHIFT 0       ; @bit
+WAIT {db}
+LOOP 8, d0
+DRIVE 0, 1             ; @stop
+WAIT 255
+WAIT {st}
+LOAD_IMM 0xFF
+DRIVE 0, 0             ; @start
+WAIT {sb}
+d1: DRIVE_SHIFT 0       ; @bit
+WAIT {db}
+LOOP 8, d1
+DRIVE 0, 1             ; @stop
+WAIT 255
+WAIT {st}
+LOAD_IMM 0x01
+DRIVE 0, 0             ; @start
+WAIT {sb}
+d2: DRIVE_SHIFT 0       ; @bit
+WAIT {db}
+LOOP 8, d2
+DRIVE 0, 1             ; @stop
+WAIT 255
+WAIT {st}
+LOAD_IMM 0x80
+DRIVE 0, 0             ; @start
+WAIT {sb}
+d3: DRIVE_SHIFT 0       ; @bit
+WAIT {db}
+LOOP 8, d3
+DRIVE 0, 1             ; @stop
+WAIT 255
+WAIT {st}
+LOAD_IMM 0x7E
+DRIVE 0, 0             ; @start
+WAIT {sb}
+d4: DRIVE_SHIFT 0       ; @bit
+WAIT {db}
+LOOP 8, d4
+DRIVE 0, 1             ; @stop
+WAIT 255
+WAIT {st}
+LOAD_IMM 0xC3
+DRIVE 0, 0             ; @start
+WAIT {sb}
+d5: DRIVE_SHIFT 0       ; @bit
+WAIT {db}
+LOOP 8, d5
+DRIVE 0, 1             ; @stop
+WAIT 255
+WAIT {st}
+HALT

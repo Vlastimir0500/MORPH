@@ -1,0 +1,38 @@
+DRIVE 0, 0                ; @idle
+WAIT 127
+LOAD_IMM 0x66
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 19
+LOAD_IMM 0x99
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE_SHIFT 0          ; @half
+WAIT 21
+DRIVE 0, 0                ; @half
+HALT

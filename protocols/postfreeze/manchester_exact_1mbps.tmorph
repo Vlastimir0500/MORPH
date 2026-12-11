@@ -1,0 +1,38 @@
+DRIVE 0, 0                ; @idle
+WAIT {pre}
+LOAD_IMM 0x66
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {hb}
+LOAD_IMM 0x99
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE_SHIFT 0          ; @half
+WAIT {h}
+DRIVE 0, 0                ; @half
+HALT

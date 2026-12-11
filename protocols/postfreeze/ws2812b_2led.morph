@@ -1,0 +1,52 @@
+DRIVE 0, 0                ; @reset
+rst: WAIT 255
+LOOP 56, rst
+LOAD_IMM 0x12
+b0: DRIVE 0, 1       ; @hi[msb]
+WAIT 16
+DRIVE_SHIFT 0             ; @ds[last]
+WAIT 16
+DRIVE 0, 0                ; @lo[last]
+WAIT 15
+LOOP 8, b0
+LOAD_IMM 0x34
+b1: DRIVE 0, 1       ; @hi[msb]
+WAIT 16
+DRIVE_SHIFT 0             ; @ds[last]
+WAIT 16
+DRIVE 0, 0                ; @lo[last]
+WAIT 15
+LOOP 8, b1
+LOAD_IMM 0x56
+b2: DRIVE 0, 1       ; @hi[msb]
+WAIT 16
+DRIVE_SHIFT 0             ; @ds[last]
+WAIT 16
+DRIVE 0, 0                ; @lo[last]
+WAIT 15
+LOOP 8, b2
+LOAD_IMM 0xA5
+b3: DRIVE 0, 1       ; @hi[msb]
+WAIT 16
+DRIVE_SHIFT 0             ; @ds[last]
+WAIT 16
+DRIVE 0, 0                ; @lo[last]
+WAIT 15
+LOOP 8, b3
+LOAD_IMM 0x0F
+b4: DRIVE 0, 1       ; @hi[msb]
+WAIT 16
+DRIVE_SHIFT 0             ; @ds[last]
+WAIT 16
+DRIVE 0, 0                ; @lo[last]
+WAIT 15
+LOOP 8, b4
+LOAD_IMM 0xF0
+b5: DRIVE 0, 1       ; @hi[msb]
+WAIT 16
+DRIVE_SHIFT 0             ; @ds[last]
+WAIT 16
+DRIVE 0, 0                ; @lo[last]
+WAIT 15
+LOOP 8, b5
+HALT                          ; @latch

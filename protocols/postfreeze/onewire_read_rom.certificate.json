@@ -1,0 +1,394 @@
+{
+  "schema": "morph-temporal-certificate/1",
+  "spec_name": "onewire_cmd_33_read1",
+  "clock_hz": 50000000,
+  "template_sha256": "5e0ae1748362e435c25e062a219552702e65115409062afb2a03faa01280e73b",
+  "template": "DRIVE 0, 0             ; @reset\nrl: WAIT 255\nWAIT 255\nLOOP 47, rl\nRELEASE 0              ; @release\npw: WAIT {presence_wait}\nLOOP 14, pw\nSAMPLE 0               ; @presence_sample\nBRANCH_SAMPLE 1, absent\nrt: WAIT 255\nWAIT 255\nLOOP 40, rt\nLOAD_IMM 0xCC\nw: DRIVE 0, 0          ; @slot_w[msb]\nWAIT 255\nWAIT {w_low}\nOD_SHIFT 0              ; @w_data[last]\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT {w_hold}\nRELEASE 0              ; @w_end\nWAIT 255\nWAIT {w_rec}\nLOOP 8, w\nr: DRIVE 0, 0          ; @slot_r\nWAIT 255\nWAIT {r_low}\nRELEASE 0\nWAIT 255\nWAIT {r_samp}\nSAMPLE 0               ; @r_sample\nSHIFT\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT {r_tail}\nLOOP 8, r\nHALT                       ; @done\nabsent: DRIVE 7, 1\nHALT\n",
+  "spec": {
+    "name": "onewire_cmd_33_read1",
+    "clock_hz": 50000000,
+    "source": "Analog Devices (Maxim) Application Note 126, standard speed",
+    "constraints": [
+      {
+        "id": "H_reset_low",
+        "from": "reset",
+        "to": "release",
+        "min_ns": 480000,
+        "max_ns": 640000,
+        "target_ns": 485000
+      },
+      {
+        "id": "I_presence_sample",
+        "from": "release",
+        "to": "presence_sample",
+        "min_ns": 66000,
+        "max_ns": 75000,
+        "target_ns": 70000
+      },
+      {
+        "id": "J_reset_tail",
+        "from": "presence_sample",
+        "to": "slot_w",
+        "min_ns": 410000,
+        "max_ns": 1000000
+      },
+      {
+        "id": "A_write1_low",
+        "from": "slot_w.1",
+        "to": "w_data",
+        "min_ns": 1000,
+        "max_ns": 15000,
+        "target_ns": 6000
+      },
+      {
+        "id": "C_write0_low",
+        "from": "slot_w.0",
+        "to": "w_end",
+        "min_ns": 60000,
+        "max_ns": 120000,
+        "target_ns": 62000
+      },
+      {
+        "id": "write_slot",
+        "from": "slot_w",
+        "to": "w_end",
+        "min_ns": 60000,
+        "max_ns": 120000
+      },
+      {
+        "id": "D_recovery",
+        "from": "w_end",
+        "to": [
+          "slot_w",
+          "slot_r"
+        ],
+        "min_ns": 5000,
+        "max_ns": 20000,
+        "target_ns": 10000
+      },
+      {
+        "id": "read_sample",
+        "from": "slot_r",
+        "to": "r_sample",
+        "min_ns": 13000,
+        "max_ns": 15000,
+        "target_ns": 14000
+      },
+      {
+        "id": "read_slot",
+        "from": "slot_r",
+        "to": [
+          "slot_r",
+          "done"
+        ],
+        "min_ns": 65000,
+        "max_ns": 120000,
+        "target_ns": 70000
+      }
+    ]
+  },
+  "parameters": [
+    "presence_wait",
+    "w_low",
+    "w_hold",
+    "w_rec",
+    "r_low",
+    "r_samp",
+    "r_tail"
+  ],
+  "domains": {
+    "presence_wait": [
+      0,
+      255
+    ],
+    "w_low": [
+      0,
+      255
+    ],
+    "w_hold": [
+      0,
+      255
+    ],
+    "w_rec": [
+      0,
+      255
+    ],
+    "r_low": [
+      0,
+      255
+    ],
+    "r_samp": [
+      0,
+      255
+    ],
+    "r_tail": [
+      0,
+      255
+    ]
+  },
+  "resource": {
+    "program_words": 55,
+    "memory_words": 64,
+    "passed": true
+  },
+  "paths": 2,
+  "path_outcomes": [
+    "HALT"
+  ],
+  "missing_required": [],
+  "constraint_instances": 9,
+  "solver_status": "FEASIBLE_OPTIMAL",
+  "status": "FEASIBLE",
+  "assignment": {
+    "presence_wait": 246,
+    "w_low": 39,
+    "w_hold": 226,
+    "w_rec": 237,
+    "r_low": 114,
+    "r_samp": 64,
+    "r_tail": 222
+  },
+  "total_target_error_cycles": 6.0,
+  "program": "DRIVE 0, 0             ; @reset\nrl: WAIT 255\nWAIT 255\nLOOP 47, rl\nRELEASE 0              ; @release\npw: WAIT 246\nLOOP 14, pw\nSAMPLE 0               ; @presence_sample\nBRANCH_SAMPLE 1, absent\nrt: WAIT 255\nWAIT 255\nLOOP 40, rt\nLOAD_IMM 0xCC\nw: DRIVE 0, 0          ; @slot_w[msb]\nWAIT 255\nWAIT 39\nOD_SHIFT 0              ; @w_data[last]\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 226\nRELEASE 0              ; @w_end\nWAIT 255\nWAIT 237\nLOOP 8, w\nr: DRIVE 0, 0          ; @slot_r\nWAIT 255\nWAIT 114\nRELEASE 0\nWAIT 255\nWAIT 64\nSAMPLE 0               ; @r_sample\nSHIFT\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 255\nWAIT 222\nLOOP 8, r\nHALT                       ; @done\nabsent: DRIVE 7, 1\nHALT\n",
+  "words_hex": [
+    "1000",
+    "30FF",
+    "30FF",
+    "9BC1",
+    "7000",
+    "30F6",
+    "9385",
+    "2000",
+    "80B5",
+    "30FF",
+    "30FF",
+    "9A09",
+    "A0CC",
+    "1000",
+    "30FF",
+    "3027",
+    "B000",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30E2",
+    "7000",
+    "30FF",
+    "30ED",
+    "920D",
+    "1000",
+    "30FF",
+    "3072",
+    "7000",
+    "30FF",
+    "3040",
+    "2000",
+    "5000",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30FF",
+    "30DE",
+    "9220",
+    "0000",
+    "1701",
+    "0000"
+  ],
+  "program_sha256": "12c56bfe6443e3f5649412a83eb33c209f795749494e783c6909a49be8ded753",
+  "checks": [
+    {
+      "constraint": "H_reset_low",
+      "gap": "24254",
+      "gap_range": [
+        24254,
+        24254
+      ],
+      "window": [
+        24000,
+        32000
+      ],
+      "target": 24250,
+      "occurrences": 2,
+      "witness": [
+        0,
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "I_presence_sample",
+      "gap": "58 + 14*p:presence_wait",
+      "gap_range": [
+        3502,
+        3502
+      ],
+      "window": [
+        3300,
+        3750
+      ],
+      "target": 3500,
+      "occurrences": 2,
+      "witness": [
+        0,
+        1,
+        2
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "J_reset_tail",
+      "gap": "20646",
+      "gap_range": [
+        20646,
+        20646
+      ],
+      "window": [
+        20500,
+        50000
+      ],
+      "target": null,
+      "occurrences": 1,
+      "witness": [
+        0,
+        2,
+        3
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "A_write1_low",
+      "gap": "261 + p:w_low",
+      "gap_range": [
+        300,
+        300
+      ],
+      "window": [
+        50,
+        750
+      ],
+      "target": 300,
+      "occurrences": 4,
+      "witness": [
+        0,
+        3,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "C_write0_low",
+      "gap": "2835 + p:w_hold + p:w_low",
+      "gap_range": [
+        3100,
+        3100
+      ],
+      "window": [
+        3000,
+        6000
+      ],
+      "target": 3100,
+      "occurrences": 4,
+      "witness": [
+        0,
+        9,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "write_slot",
+      "gap": "2835 + p:w_hold + p:w_low",
+      "gap_range": [
+        3100,
+        3100
+      ],
+      "window": [
+        3000,
+        6000
+      ],
+      "target": null,
+      "occurrences": 8,
+      "witness": [
+        0,
+        3,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "D_recovery",
+      "gap": "263 + p:w_rec",
+      "gap_range": [
+        500,
+        500
+      ],
+      "window": [
+        250,
+        1000
+      ],
+      "target": 500,
+      "occurrences": 8,
+      "witness": [
+        0,
+        5,
+        6
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "read_sample",
+      "gap": "522 + p:r_low + p:r_samp",
+      "gap_range": [
+        700,
+        700
+      ],
+      "window": [
+        650,
+        750
+      ],
+      "target": 700,
+      "occurrences": 8,
+      "witness": [
+        0,
+        27,
+        29
+      ],
+      "passed": true
+    },
+    {
+      "constraint": "read_slot",
+      "gap": "3100 + p:r_low + p:r_samp + p:r_tail",
+      "gap_range": [
+        3500,
+        3500
+      ],
+      "window": [
+        3250,
+        6000
+      ],
+      "target": 3500,
+      "occurrences": 8,
+      "witness": [
+        0,
+        27,
+        30
+      ],
+      "passed": true
+    }
+  ],
+  "max_abs_target_error_cycles": 4
+}
