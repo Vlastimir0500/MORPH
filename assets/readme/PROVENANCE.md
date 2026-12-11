@@ -1,8 +1,8 @@
 # MORPH X README — figure provenance
 
-All assets in this directory are new and included as source-controlled relative paths. They are not vendor-provided masks or fabricated-chip micrographs.
+All assets in this directory are new and included as source-controlled relative paths. The current README uses the generated figures in [`docs/assets/`](../../docs/assets/PROVENANCE.md); this directory is kept unchanged as earlier evidence. They are not vendor-provided masks or fabricated-chip micrographs.
 
-- `hero.jpg`: original AI-assisted **concept artwork** illustrating a programmable digital fabric; NOT a render from the GDS, KLayout, a foundry, or a fabricated die. Editorial text overlay was added programmatically.
+- `hero.jpg` (no longer used by the README since December 2026; kept for the record): original AI-assisted **concept artwork** illustrating a programmable digital fabric; NOT a render from the GDS, KLayout, a foundry, or a fabricated die. Editorial text overlay was added programmatically.
 - `real-gds.png`: framed, proportionally resized crop of user-provided **KLayout screenshot (2783)** showing the actual routed `tt_um_rattandeep_morph_v2` GDS. Original GDS geometry is not modified. Source screenshot seen November 19, 2026.
 - `layout-inspection.png`: cropped detail from user-provided **KLayout screenshot (2782)** plus recorded GDS hierarchy metrics from local inspection. No physical regions are assigned speculative module names.
 - `architecture.svg`: newly drawn explanatory system diagram grounded in repository docs; diagram is **logical**, not mask placement.

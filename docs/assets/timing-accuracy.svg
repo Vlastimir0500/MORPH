@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1005" width="1200" height="1005" role="img" aria-labelledby="t d"><title id="t">Achieved timing of the five post-freeze protocols inside their datasheet windows</title><desc id="d">For each timing constraint of the five synthesized protocols at 50 MHz, the datasheet window, the nominal target and the achieved gap in clock cycles, taken from the certificates.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a6"/></marker><marker id="arrowc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/></marker></defs><rect x="0.5" y="0.5" width="1199.0" height="1004.0" rx="14" fill="#07090d" stroke="#2a3342" stroke-width="1" opacity="1.0" />
+<text x="28.0" y="40.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#22d3ee" text-anchor="start" letter-spacing="2.2" opacity="1.0" >TIMING ACCURACY AT 50 MHZ</text>
+<text x="28.0" y="64.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#eef3f8" text-anchor="start" letter-spacing="0" opacity="1.0" >Every constrained gap of every post-freeze image: window (bar), target (tick), achieved (dot)</text>
+<text x="40.0" y="124.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="0" opacity="1.0" >ws2812b_2led</text>
+<text x="1160.0" y="124.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a94a6" text-anchor="end" letter-spacing="0" opacity="1.0" >feasible optimal · 52 words · max deviation 1 cycle(s)</text>
+<rect x="28.0" y="134.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="151.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >T0H</text>
+<text x="270.0" y="151.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×27</text>
+<rect x="330.0" y="142.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="138.0" x2="550.0" y2="154.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="146" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="151.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 20  window [13, 27]  target 20</text>
+<rect x="28.0" y="161.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="178.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >T1H</text>
+<text x="270.0" y="178.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×21</text>
+<rect x="330.0" y="169.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="165.0" x2="550.0" y2="181.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="173" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="178.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 40  window [33, 47]  target 40</text>
+<rect x="28.0" y="188.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="205.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >T0L</text>
+<text x="270.0" y="205.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×23</text>
+<rect x="330.0" y="196.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="535.3" y1="192.0" x2="535.3" y2="208.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="506.0" cy="200" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="205.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 41  window [35, 50]  target 42</text>
+<rect x="28.0" y="215.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="232.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >T0L</text>
+<text x="270.0" y="232.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×3</text>
+<rect x="330.0" y="223.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="535.3" y1="219.0" x2="535.3" y2="235.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="564.7" cy="227" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="232.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 43  window [35, 50]  target 42</text>
+<rect x="28.0" y="242.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="259.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >T1L</text>
+<text x="270.0" y="259.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×19</text>
+<rect x="330.0" y="250.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="535.3" y1="246.0" x2="535.3" y2="262.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="506.0" cy="254" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="259.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 21  window [15, 30]  target 22</text>
+<rect x="28.0" y="269.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="286.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >T1L</text>
+<text x="270.0" y="286.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×2</text>
+<rect x="330.0" y="277.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="535.3" y1="273.0" x2="535.3" y2="289.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="564.7" cy="281" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="286.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 23  window [15, 30]  target 22</text>
+<rect x="28.0" y="296.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="313.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >RES</text>
+<text x="270.0" y="313.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×1</text>
+<rect x="330.0" y="304.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<circle cx="330.5" cy="308" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="313.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 14,508  window [14,000, 500,000]  (no target)</text>
+<text x="40.0" y="343.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="0" opacity="1.0" >dmx512_5ch</text>
+<text x="1160.0" y="343.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a94a6" text-anchor="end" letter-spacing="0" opacity="1.0" >feasible optimal · 64 words · max deviation 0 cycle(s)</text>
+<rect x="28.0" y="353.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="370.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >BREAK</text>
+<text x="270.0" y="370.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×1</text>
+<rect x="330.0" y="361.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<circle cx="335.6" cy="365" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="370.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 5,182  window [4,600, 50,000]  (no target)</text>
+<rect x="28.0" y="380.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="397.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >MAB</text>
+<text x="270.0" y="397.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×1</text>
+<rect x="330.0" y="388.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="331.8" y1="384.0" x2="331.8" y2="400.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="331.8" cy="392" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="397.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 800  window [600, 50,000]  target 800</text>
+<rect x="28.0" y="407.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="424.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >START_BIT</text>
+<text x="270.0" y="424.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×6</text>
+<rect x="330.0" y="415.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="411.0" x2="550.0" y2="427.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="419" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="424.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 200  window [196, 204]  target 200</text>
+<rect x="28.0" y="434.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="451.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >DATA_BIT</text>
+<text x="270.0" y="451.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×48</text>
+<rect x="330.0" y="442.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="438.0" x2="550.0" y2="454.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="446" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="451.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 200  window [196, 204]  target 200</text>
+<rect x="28.0" y="461.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="478.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >STOP_BITS</text>
+<text x="270.0" y="478.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×5</text>
+<rect x="330.0" y="469.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="465.0" x2="550.0" y2="481.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="473" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="478.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 400  window [392, 408]  target 400</text>
+<text x="40.0" y="508.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="0" opacity="1.0" >onewire_read_rom</text>
+<text x="1160.0" y="508.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a94a6" text-anchor="end" letter-spacing="0" opacity="1.0" >feasible optimal · 55 words · max deviation 4 cycle(s)</text>
+<rect x="28.0" y="518.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="535.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >H_reset_low</text>
+<text x="270.0" y="535.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×2</text>
+<rect x="330.0" y="526.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="343.8" y1="522.0" x2="343.8" y2="538.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="344.0" cy="530" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="535.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 24,254  window [24,000, 32,000]  target 24,250</text>
+<rect x="28.0" y="545.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="562.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >I_presence_sample</text>
+<text x="270.0" y="562.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×2</text>
+<rect x="330.0" y="553.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="525.6" y1="549.0" x2="525.6" y2="565.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="527.5" cy="557" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="562.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 3,502  window [3,300, 3,750]  target 3,500</text>
+<rect x="28.0" y="572.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="589.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >J_reset_tail</text>
+<text x="270.0" y="589.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×1</text>
+<rect x="330.0" y="580.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<circle cx="332.2" cy="584" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="589.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 20,646  window [20,500, 50,000]  (no target)</text>
+<rect x="28.0" y="599.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="616.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >A_write1_low</text>
+<text x="270.0" y="616.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×4</text>
+<rect x="330.0" y="607.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="487.1" y1="603.0" x2="487.1" y2="619.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="487.1" cy="611" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="616.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 300  window [50, 750]  target 300</text>
+<rect x="28.0" y="626.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="643.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >C_write0_low</text>
+<text x="270.0" y="643.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×4</text>
+<rect x="330.0" y="634.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="344.7" y1="630.0" x2="344.7" y2="646.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="344.7" cy="638" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="643.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 3,100  window [3,000, 6,000]  target 3,100</text>
+<rect x="28.0" y="653.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="670.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >write_slot</text>
+<text x="270.0" y="670.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×8</text>
+<rect x="330.0" y="661.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<circle cx="344.7" cy="665" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="670.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 3,100  window [3,000, 6,000]  (no target)</text>
+<rect x="28.0" y="680.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="697.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >D_recovery</text>
+<text x="270.0" y="697.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×8</text>
+<rect x="330.0" y="688.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="476.7" y1="684.0" x2="476.7" y2="700.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="476.7" cy="692" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="697.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 500  window [250, 1,000]  target 500</text>
+<rect x="28.0" y="707.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="724.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >read_sample</text>
+<text x="270.0" y="724.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×8</text>
+<rect x="330.0" y="715.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="711.0" x2="550.0" y2="727.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="719" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="724.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 700  window [650, 750]  target 700</text>
+<rect x="28.0" y="734.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="751.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >read_slot</text>
+<text x="270.0" y="751.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×8</text>
+<rect x="330.0" y="742.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="370.0" y1="738.0" x2="370.0" y2="754.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="370.0" cy="746" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="751.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 3,500  window [3,250, 6,000]  target 3,500</text>
+<text x="40.0" y="781.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="0" opacity="1.0" >manchester_exact_1mbps</text>
+<text x="1160.0" y="781.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a94a6" text-anchor="end" letter-spacing="0" opacity="1.0" >feasible optimal · 38 words · max deviation 0 cycle(s)</text>
+<rect x="28.0" y="791.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="808.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >HALF_BIT</text>
+<text x="270.0" y="808.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×15</text>
+<rect x="330.0" y="799.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="795.0" x2="550.0" y2="811.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="803" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="808.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 25  window [24, 26]  target 25</text>
+<rect x="28.0" y="818.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="835.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >HALF_BIT</text>
+<text x="270.0" y="835.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×1</text>
+<rect x="330.0" y="826.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="822.0" x2="550.0" y2="838.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="550.0" cy="830" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="835.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 25  window [24, 26]  target 25</text>
+<text x="40.0" y="865.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="0" opacity="1.0" >manchester_compact_1mbps</text>
+<text x="1160.0" y="865.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a94a6" text-anchor="end" letter-spacing="0" opacity="1.0" >feasible optimal · 36 words · max deviation 1 cycle(s)</text>
+<rect x="28.0" y="875.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="892.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >HALF_BIT</text>
+<text x="270.0" y="892.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×57</text>
+<rect x="330.0" y="883.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="879.0" x2="550.0" y2="895.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="330.0" cy="887" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="892.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 24  window [24, 26]  target 25</text>
+<rect x="28.0" y="902.0" width="1144.0" height="24.0" rx="3" fill="#151b25" stroke="none" stroke-width="1" opacity="1.0" />
+<text x="56.0" y="919.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >HALF_BIT</text>
+<text x="270.0" y="919.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >×7</text>
+<rect x="330.0" y="910.0" width="440.0" height="8.0" rx="4" fill="#123744" stroke="none" stroke-width="1" opacity="1.0" />
+<line x1="550.0" y1="906.0" x2="550.0" y2="922.0" stroke="#eef3f8" stroke-width="1.5" opacity="1.0" />
+<circle cx="770.0" cy="914" r="5.5" fill="#22d3ee" stroke="#07090d" stroke-width="1.5"/>
+<text x="800.0" y="919.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >gap 26  window [24, 26]  target 25</text>
+<text x="40.0" y="983.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >Units: clock cycles at 50 MHz (20 ns). Source: protocols/postfreeze/*.certificate.json; every gap re-measured on the reference model by check_certificate.</text></svg>

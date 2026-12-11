@@ -1,0 +1,4 @@
+# Figure generation only (docs/assets/src). Not needed to build or test MORPH.
+numpy>=1.26
+pillow>=10.0
+# Stage 1 of make_assets.sh additionally needs KLayout (tested with 0.28.16).
