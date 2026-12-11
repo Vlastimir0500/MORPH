@@ -1,7 +1,7 @@
 # MORPH: competition submission
 
 **Jane Street × Tiny Tapeout Protocol Emulator ASIC Competition**
-Design: `tt_um_rattandeep_morph_v2`, IHP SG13CMOS5L, Tiny Tapeout 8×4 tiles.
+Design: MORPH V2, IHP SG13CMOS5L, Tiny Tapeout 8×4 tiles.
 Repository: https://github.com/Vlastimir0500/MORPH (Apache-2.0).
 
 > **Status: draft. Not submitted.** Submission is done by the owner through
