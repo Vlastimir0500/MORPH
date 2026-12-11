@@ -1,0 +1,26 @@
+[tasks]
+prove
+kind
+cover
+
+[options]
+prove: mode prove
+kind: mode prove
+kind: depth 12
+cover: mode cover
+cover: depth 40
+timeout 1800
+
+[engines]
+prove: abc pdr
+kind: smtbmc bitwuzla
+cover: smtbmc yices
+
+[script]
+read -formal -sv -D FORMAL morph_engine_v2_proof.sv
+prep -top morph_engine_v2
+chformal -lower
+
+[files]
+build/formal/temporal_src/morph_engine_v2_proof.sv
+formal/temporal/temporal_props.svh
