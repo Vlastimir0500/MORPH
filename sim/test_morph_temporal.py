@@ -418,3 +418,29 @@ def test_edge_relative_constraints_use_stimulus_time():
         req = next(t for t, _, tags, _ in events if "req" in tags)
         ack = next(t for t, _, tags, _ in events if "ack" in tags)
         assert req == arrival and ack - req == 30
+
+
+def test_cli_analyze_synth_check(tmp_path, capsys):
+    """The command-line entry points run end to end (regression: the analyzer's
+    control-path class once shadowed pathlib.Path inside the CLI handlers)."""
+    import json as _json
+    from pathlib import Path as _P
+
+    import morph_temporal as mt
+
+    root = _P(__file__).resolve().parents[1]
+    cert_in = _json.loads((root / "protocols/postfreeze/ws2812b_2led.certificate.json").read_text())
+    spec = tmp_path / "spec.json"
+    spec.write_text(_json.dumps(cert_in["spec"]))
+    cert = tmp_path / "cert.json"
+    prog = tmp_path / "prog.morph"
+    assert mt.main(["synth", str(root / "protocols/postfreeze/ws2812b_2led.tmorph"), str(spec),
+                    "--clock-hz", "50e6", "-c", str(cert), "-o", str(prog)]) == 0
+    out = _json.loads(cert.read_text())
+    assert out["status"] == "FEASIBLE" and out["assignment"] == cert_in["assignment"]
+    assert prog.read_text() == cert_in["program"]
+    assert mt.main(["check", str(cert)]) == 0
+    analysis = tmp_path / "uart.json"
+    assert mt.main(["analyze", str(root / "protocols/v2_uart_tx_a5.morph"), "--clock-hz", "50e6",
+                    "-o", str(analysis)]) == 0
+    assert analysis.read_text().strip()

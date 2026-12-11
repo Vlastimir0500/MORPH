@@ -63,7 +63,7 @@ Points to make while presenting:
 ## 2. Hardware-level evidence
 
 ```bash
-python3 -m pytest -q sim                       # 1,408 tests, ~45 s
+python3 -m pytest -q sim                       # 1,409 tests, ~60 s
 bash scripts/run_postfreeze_hw.sh rtl          # 5 protocols on the RTL top level
 bash scripts/run_postfreeze_hw.sh gl           # same images on the signed-off netlist
 bash formal/temporal/run.sh                    # T1–T5 proof, covers, 7 negative controls, ~10 s

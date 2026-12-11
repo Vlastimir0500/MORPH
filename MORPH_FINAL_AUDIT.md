@@ -69,7 +69,7 @@ has been expanded.
 
 | Check | Result |
 |:--|:--|
-| `pytest -q sim` | 1,408 passed |
+| `pytest -q sim` | 1,409 passed |
 | cocotb post-freeze, RTL / signed-off netlist | 5/5, 5/5 |
 | temporal formal: proof / covers / negative controls | PASS / 6 of 6 / 7 of 7 |
 | existing formal | gating PASS, fault PASS |

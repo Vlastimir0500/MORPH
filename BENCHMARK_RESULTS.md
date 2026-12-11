@@ -145,7 +145,7 @@ are kept out of the CSV so that the CSV stays reproducible.
 
 | Suite | Result |
 |:--|:--|
-| `pytest -q sim` (all Python, model and Verilator differential tests) | 1,408 passed |
+| `pytest -q sim` (all Python, model and Verilator differential tests) | 1,409 passed |
 | of which: new analyzer tests | 1,062 |
 | of which: new post-freeze tests | 25 |
 | Analyzer mutation campaign (8 seeded semantic bugs) | 8 / 8 detected |

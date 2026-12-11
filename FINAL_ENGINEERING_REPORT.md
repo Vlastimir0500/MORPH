@@ -56,6 +56,7 @@ the fabrication-ready design at risk.
 | Path-matching tests failed on non-terminating programs | Replaced them with a guided replay through the analyzer's own transition function |
 | ABC PDR did not finish the temporal proof | Added phase lemmas, which made the property set 8-inductive; k-induction proves it in 2 s |
 | A negative control returned UNKNOWN (counterexample beyond depth) | Replaced it with an equivalent short-trace control; documented |
+| The `analyze`, `synth` and `check` commands of `morph_temporal.py` crashed (found while checking the README commands) | The analyzer's control-path class `Path` shadowed `pathlib.Path` inside the CLI handlers. They now use `pathlib.Path` explicitly, and `test_cli_analyze_synth_check` runs all three commands. The library API, the tests and the certificates were not affected. |
 
 ## 4. Remaining risks and open items
 

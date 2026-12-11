@@ -45,6 +45,7 @@ import math
 import re
 import sys
 from dataclasses import dataclass, field, replace
+import pathlib
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -1327,13 +1328,13 @@ def check_certificate(cert: dict, stimuli: Optional[List[List[int]]] = None) -> 
 
 
 def _cmd_analyze(args):
-    source = Path(args.program).read_text()
+    source = pathlib.Path(args.program).read_text()
     tpl = parse_template(source)
     values = json.loads(args.params) if args.params else {n: 0 for n in tpl.param_names}
     words = assemble(tpl.instantiate(values))
     constraints = []
     if args.spec:
-        constraints = load_constraints(json.loads(Path(args.spec).read_text()), args.clock_hz)
+        constraints = load_constraints(json.loads(pathlib.Path(args.spec).read_text()), args.clock_hz)
     paths, checks, missing = analyze_words(words, tpl, constraints, values)
     report = {
         "program": args.program,
@@ -1346,18 +1347,18 @@ def _cmd_analyze(args):
     }
     text = json.dumps(report, indent=2)
     if args.output:
-        Path(args.output).write_text(text + "\n")
+        pathlib.Path(args.output).write_text(text + "\n")
     print(f"paths={len(paths)} outcomes={sorted({p.outcome for p in paths})} "
           f"checks={sum(c['passed'] for c in checks)}/{len(checks)} status={report['status']}")
     return 0 if report["status"] == "PASS" else 1
 
 
 def _cmd_synth(args):
-    cert = synthesize(Path(args.template).read_text(), json.loads(Path(args.spec).read_text()),
+    cert = synthesize(pathlib.Path(args.template).read_text(), json.loads(pathlib.Path(args.spec).read_text()),
                       args.clock_hz)
-    Path(args.certificate).write_text(json.dumps(cert, indent=2) + "\n")
+    pathlib.Path(args.certificate).write_text(json.dumps(cert, indent=2) + "\n")
     if cert["status"] == "FEASIBLE" and args.output:
-        Path(args.output).write_text(cert["program"])
+        pathlib.Path(args.output).write_text(cert["program"])
     print(f"{cert['spec_name']}: {cert['status']}"
           + (f" assignment={cert['assignment']} words={len(cert['words_hex'])}" if cert["status"] == "FEASIBLE" else
              f" reason={cert.get('reason')}"))
@@ -1367,7 +1368,7 @@ def _cmd_synth(args):
 
 
 def _cmd_check(args):
-    cert = json.loads(Path(args.certificate).read_text())
+    cert = json.loads(pathlib.Path(args.certificate).read_text())
     result = check_certificate(cert)
     print(json.dumps({k: v for k, v in result.items() if k != "runs"}))
     return 0 if result["verified"] else 1

@@ -29,7 +29,7 @@ should be re-read before submission.
 |:--|:--|:--|
 | Public open-source repository | ✔ repository is public, Apache-2.0 | `LICENSE`. **This branch is not yet pushed**; needs the owner's decision. |
 | RTL | ✔ | `rtl/`, `tinytapeout-template-v2/src/` |
-| Tests | ✔ | `sim/` (1,408), cocotb (31 + 5) |
+| Tests | ✔ | `sim/` (1,409), cocotb (31 + 5) |
 | Passing Tiny Tapeout GDS and precheck | ✔ at `1290ce4`, run `44727701671` | **Pending for this branch's CI run.** RTL and TT sources are byte-identical to `1290ce4`. |
 | Architecture and ISA documentation | ✔ | `docs/isa_v2.md`, ARCHITECTURE_SPECIFICATION.md |
 | Assembler / toolchain with examples | ✔ | `compiler/`, `protocols/`, `scripts/morph_demo.py` |
