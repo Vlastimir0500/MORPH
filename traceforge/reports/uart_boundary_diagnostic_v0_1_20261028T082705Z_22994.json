@@ -46,7 +46,7 @@
     "saved_counterexample_report_sha256": "5bf00246d6f6f349e41e630b6b82e15fc45a96ec561a093df22ff785baf6d91d",
     "saved_counterexample_vector_sha256": "034d439aff144806b89696715a2f47b20c5b285e6f320c676cc38c12b3500990"
   },
-  "cycle_trace_csv": "/home/rattan_0500/MORPH/traceforge/rtl_run/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994/boundary_trace_cycles.csv",
+  "cycle_trace_csv": "$MORPH_ROOT/traceforge/rtl_run/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994/boundary_trace_cycles.csv",
   "cases": [
     {
       "delta_cycles": -218,

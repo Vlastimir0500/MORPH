@@ -24,5 +24,5 @@ For payload `0x00`, the start symbol and eight zero-valued data symbols create o
 The known minimized waveform is reconstructed from the sum of its first nine symbol offsets and must match the saved pin vector byte-for-byte. The grid is finite and 4-cycle spaced; fine-grained boundary behavior requires a follow-up sweep around any transitions.
 
 Production RTL SHA-256: `6a395e2d635920070fd31c1c20c9722e4aafcad64c8c37a3921dd26ef5399552`
-JSON report: `/home/rattan_0500/MORPH/traceforge/reports/uart_aggregate_low_run_sweep_v0_1_20261028T082102Z_22697.json`
-Run directory: `/home/rattan_0500/MORPH/traceforge/rtl_run/uart_aggregate_low_run_sweep_v0_1_20261028T082102Z_22697`
+JSON report: `$MORPH_ROOT/traceforge/reports/uart_aggregate_low_run_sweep_v0_1_20261028T082102Z_22697.json`
+Run directory: `$MORPH_ROOT/traceforge/rtl_run/uart_aggregate_low_run_sweep_v0_1_20261028T082102Z_22697`

@@ -74,20 +74,50 @@ if info.exists():
     if 'morph_x_trace_capture.sv' not in content:
         fail('Capture source not listed in Tiny Tapeout info.yaml')
 
-# Full name in active release text; do not rewrite technical top-module IDs.
-pattern = re.compile(r'rattandeep\s+singh', re.IGNORECASE)
+# Privacy. Two checks, neither of which publishes the identity it protects:
+#  1. Generic, runs everywhere: no absolute path into a personal home directory
+#     (/home/<user>/, /Users/<user>/, C:\Users\<user>\) in project text. CI and
+#     container homes are allowed; vendored upstream template files are skipped.
+#  2. Local, opt-in: terms listed one per line in a file OUTSIDE the repository
+#     (default ~/.config/morph/private-terms, override MORPH_PRIVATE_TERMS_FILE)
+#     must not occur in any visible file, text or binary.
+# Technical identifiers fixed by the frozen netlist (the Tiny Tapeout top-module
+# name) are not rewritten; do not list them as private terms.
+HOME_PATH = re.compile(
+    r'(?:/home/(?!runner/|vscode/|user/)[a-z_][a-z0-9_.-]*/'
+    r'|/Users/(?!Shared/)[^/\s"\'<>]+/'
+    r'|\b[A-Za-z]:[\\/]+Users[\\/]+(?!Public[\\/])[^\\/\s"\'<>]+[\\/])'
+)
+THIRD_PARTY = ('tinytapeout-template-v2/tt/', 'tinytapeout-template-v2/test/tb.gtkw',
+               'scripts/audit_submission.py')  # last entry: this checker's own patterns
+terms_file = Path(os.environ.get('MORPH_PRIVATE_TERMS_FILE',
+                                 Path.home() / '.config' / 'morph' / 'private-terms'))
+private_terms: list[bytes] = []
+if terms_file.is_file():
+    private_terms = [line.strip().lower().encode('utf-8')
+                     for line in terms_file.read_text(encoding='utf-8').splitlines()
+                     if line.strip() and not line.lstrip().startswith('#')]
 for path in tracked_files():
     if not path.is_file() or path.is_symlink():
         continue
+    relative = path.relative_to(ROOT).as_posix()
     blob = path.read_bytes()
-    if b'\0' in blob:
+    lowered = blob.lower()
+    for term in private_terms:
+        if term in lowered:
+            fail('Private term listed in ' + str(terms_file) + ' found in: ' + relative)
+            break
+    if b'\0' in blob or relative.startswith(THIRD_PARTY):
         continue
     try:
         contents = blob.decode('utf-8')
     except UnicodeDecodeError:
         continue
-    if pattern.search(contents):
-        fail('Full personal name still visible: ' + str(path.relative_to(ROOT)))
+    match = HOME_PATH.search(contents)
+    if match:
+        fail(f'Personal home-directory path in {relative}: {match.group(0)}')
+if not private_terms:
+    warnings.append(f'No private-terms file at {terms_file}; only the generic path check ran')
 
 # Validate relative paths from README and the judge guide. Ignore external URIs,
 # pure anchors and file fragments. This does not verify remote URL availability.

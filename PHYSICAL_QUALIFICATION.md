@@ -5,7 +5,7 @@
 This campaign changes **no** RTL, no Tiny Tapeout source configuration, and
 no physical-design constraint. The silicon candidate is the design already
 qualified at commit `1290ce4` (Tiny Tapeout IHP SG13CMOS5L, 8×4 tiles, top
-module `tt_um_rattandeep_morph_v2`). The commit is tagged locally as
+module as declared in `tinytapeout-template-v2/info.yaml`). The commit is tagged locally as
 `morph-x-qualified-baseline-1290ce4`.
 
 Reasons:

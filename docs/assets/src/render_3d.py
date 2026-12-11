@@ -174,7 +174,7 @@ def exploded():
         draw.text((tx, ty + 32), t2, font=font("sans", 20), fill=hex_rgb(STEEL))
 
     draw.text((80, 50), "EXPLODED VIEW OF THE SIGNED-OFF DIE", font=font("sans_bold", 34), fill=hex_rgb(WHITE))
-    draw.text((80, 98), "Each sheet is a real layer of tt_um_rattandeep_morph_v2 (GDS + DEF of CI run 44727701671). "
+    draw.text((80, 98), "Each sheet is a real layer of the MORPH V2 top cell (GDS + DEF of CI run 44727701671). "
               "False colour; vertical spacing exaggerated.", font=font("sans", 22), fill=hex_rgb(STEEL))
     draw.text((80, H - 70), "Logic region 600 × 551 µm of the 1724.16 × 710.64 µm die (the remainder holds fill cells and "
               "power straps) · callouts: placement centroid of each flip-flop class", font=font("sans", 20), fill=hex_rgb(STEEL))

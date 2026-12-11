@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract": "edge_timed_release",
-  "source": "/home/rattan_0500/MORPH/protocols/edge_timed_release.morph",
+  "source": "$MORPH_ROOT/protocols/edge_timed_release.morph",
   "source_sha256": "1ab09eecc2082699a148d9824248c726ed9683398ad1e44fe6132b68a7c6364e",
   "status": "PASS",
   "program_words": 7,

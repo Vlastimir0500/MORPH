@@ -103,6 +103,6 @@
 The measured one-cycle transition tells us exactly where the current simulation changes classification. The cycle trace is needed to determine whether the input rising edge coincides with or passes the final data-bit sampling operation. A simultaneous edge/sample can depend on the model's cycle ordering; this experiment establishes the current simulation semantics, not physical silicon behavior.
 
 Production RTL SHA-256: `6a395e2d635920070fd31c1c20c9722e4aafcad64c8c37a3921dd26ef5399552`
-Detailed cycle CSV: `/home/rattan_0500/MORPH/traceforge/rtl_run/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994/boundary_trace_cycles.csv`
-JSON report: `/home/rattan_0500/MORPH/traceforge/reports/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994.json`
-Run directory: `/home/rattan_0500/MORPH/traceforge/rtl_run/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994`
+Detailed cycle CSV: `$MORPH_ROOT/traceforge/rtl_run/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994/boundary_trace_cycles.csv`
+JSON report: `$MORPH_ROOT/traceforge/reports/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994.json`
+Run directory: `$MORPH_ROOT/traceforge/rtl_run/uart_boundary_diagnostic_v0_1_20261028T082705Z_22994`

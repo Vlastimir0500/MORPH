@@ -703,8 +703,8 @@ Optimizing module morph_engine.
 
 3.22. Executing TECHMAP pass (map to technology primitives).
 
-3.22.1. Executing Verilog-2005 frontend: /home/rattan_0500/tools/oss-cad-suite/lib/../share/yosys/techmap.v
-Parsing Verilog input from `/home/rattan_0500/tools/oss-cad-suite/lib/../share/yosys/techmap.v' to AST representation.
+3.22.1. Executing Verilog-2005 frontend: $OSS_CAD_SUITE/lib/../share/yosys/techmap.v
+Parsing Verilog input from `$OSS_CAD_SUITE/lib/../share/yosys/techmap.v' to AST representation.
 Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
 Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
 Generating RTLIL representation for module `\_90_simplemap_logic_ops'.

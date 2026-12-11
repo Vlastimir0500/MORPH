@@ -1,13 +1,13 @@
-#! /home/rattan_0500/tools/oss-cad-suite/bin/vvp
+#! $OSS_CAD_SUITE/bin/vvp
 :ivl_version "14.0 (devel)" "(s20260301-451-gc9ed76463-dirty)";
 :ivl_delay_selection "TYPICAL";
 :vpi_time_precision - 12;
-:vpi_module "/home/rattan_0500/tools/oss-cad-suite/lib/ivl/system.vpi";
-:vpi_module "/home/rattan_0500/tools/oss-cad-suite/lib/ivl/vhdl_sys.vpi";
-:vpi_module "/home/rattan_0500/tools/oss-cad-suite/lib/ivl/vhdl_textio.vpi";
-:vpi_module "/home/rattan_0500/tools/oss-cad-suite/lib/ivl/v2005_math.vpi";
-:vpi_module "/home/rattan_0500/tools/oss-cad-suite/lib/ivl/va_math.vpi";
-:vpi_module "/home/rattan_0500/tools/oss-cad-suite/lib/ivl/v2009.vpi";
+:vpi_module "$OSS_CAD_SUITE/lib/ivl/system.vpi";
+:vpi_module "$OSS_CAD_SUITE/lib/ivl/vhdl_sys.vpi";
+:vpi_module "$OSS_CAD_SUITE/lib/ivl/vhdl_textio.vpi";
+:vpi_module "$OSS_CAD_SUITE/lib/ivl/v2005_math.vpi";
+:vpi_module "$OSS_CAD_SUITE/lib/ivl/va_math.vpi";
+:vpi_module "$OSS_CAD_SUITE/lib/ivl/v2009.vpi";
 S_0x555572eff350 .scope package, "$unit" "$unit" 2 1;
  .timescale -9 -12;
 S_0x555572eff4e0 .scope module, "tb" "tb" 3 4;
@@ -733,6 +733,6 @@ T_0.6 ;
     "N/A";
     "<interactive>";
     "-";
-    "/home/rattan_0500/MORPH/tinytapeout-template-v2/test/tb.v";
-    "/home/rattan_0500/MORPH/tinytapeout-template-v2/test/../src/project.v";
-    "/home/rattan_0500/MORPH/tinytapeout-template-v2/test/../src/morph_engine.sv";
+    "$MORPH_ROOT/tinytapeout-template-v2/test/tb.v";
+    "$MORPH_ROOT/tinytapeout-template-v2/test/../src/project.v";
+    "$MORPH_ROOT/tinytapeout-template-v2/test/../src/morph_engine.sv";

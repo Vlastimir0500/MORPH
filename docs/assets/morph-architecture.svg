@@ -35,7 +35,7 @@
 <text x="436.0" y="626.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#a78bfa" text-anchor="middle" letter-spacing="0" opacity="1.0" >trace records</text>
 <text x="436.0" y="662.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8a94a6" text-anchor="middle" letter-spacing="0" opacity="1.0" >readout</text>
 <rect x="484.0" y="96.0" width="688.0" height="676.0" rx="12" fill="#0b0f16" stroke="#22d3ee" stroke-width="1.4" opacity="1.0" />
-<text x="504.0" y="126.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="2" opacity="1.0" >FROZEN ASIC · tt_um_rattandeep_morph_v2</text>
+<text x="504.0" y="126.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#22d3ee" text-anchor="start" letter-spacing="2" opacity="1.0" >FROZEN ASIC · MORPH V2 TOP CELL</text>
 <text x="504.0" y="146.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8a94a6" text-anchor="start" letter-spacing="0" opacity="1.0" >IHP SG13CMOS5L · Tiny Tapeout 8×4 tiles · 50 MHz · signed off 2026-11-20</text>
 <rect x="504.0" y="166.0" width="310.0" height="92.0" rx="8" fill="#151b25" stroke="#2a3342" stroke-width="1.2" opacity="1.0" />
 <text x="518.0" y="191.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#eef3f8" text-anchor="start" letter-spacing="0" opacity="1.0" >Programming interface</text>

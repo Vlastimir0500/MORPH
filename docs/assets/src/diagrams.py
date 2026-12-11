@@ -108,7 +108,7 @@ def architecture():
 
     # asic side
     s.rect(484, 96, 688, 676, fill=PANEL, stroke=CYAN, sw=1.4, rx=12)
-    s.text(504, 126, "FROZEN ASIC · tt_um_rattandeep_morph_v2", 12, CYAN, 700, spacing=2)
+    s.text(504, 126, "FROZEN ASIC · MORPH V2 TOP CELL", 12, CYAN, 700, spacing=2)
     s.text(504, 146, "IHP SG13CMOS5L · Tiny Tapeout 8×4 tiles · 50 MHz · signed off 2026-11-20", 12.5, STEEL)
     A, B, W = 504, 842, 310
 

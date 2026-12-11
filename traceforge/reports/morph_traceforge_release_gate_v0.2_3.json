@@ -12,7 +12,7 @@
     "status": "PASS",
     "tests_passed": 103,
     "subtests_passed": 47,
-    "log": "/home/rattan_0500/MORPH/traceforge/rtl_run/release_gate_v0.2.3/pytest.log"
+    "log": "$MORPH_ROOT/traceforge/rtl_run/release_gate_v0.2.3/pytest.log"
   },
   "full_tinytapeout_cocotb": {
     "testcases": 15,
@@ -21,7 +21,7 @@
     "skipped": 0,
     "skipped_names": [],
     "status": "PASS",
-    "xml": "/home/rattan_0500/MORPH/traceforge/rtl_run/release_gate_v0.2.3/full_tt_results.xml"
+    "xml": "$MORPH_ROOT/traceforge/rtl_run/release_gate_v0.2.3/full_tt_results.xml"
   },
   "fresh_spi_i2c_trace_capture_cocotb": {
     "testcases": 3,
@@ -30,7 +30,7 @@
     "skipped": 0,
     "skipped_names": [],
     "status": "PASS",
-    "xml": "/home/rattan_0500/MORPH/traceforge/reports/traceforge_protocol_trace_results.xml"
+    "xml": "$MORPH_ROOT/traceforge/reports/traceforge_protocol_trace_results.xml"
   },
   "spi_i2c_trace_contracts": {
     "status": "PASS",
@@ -45,26 +45,26 @@
     "cases": 3,
     "passed": 3,
     "failed": [],
-    "report": "/home/rattan_0500/MORPH/traceforge/reports/uart_rx_rtl_report.json"
+    "report": "$MORPH_ROOT/traceforge/reports/uart_rx_rtl_report.json"
   },
   "uart_minimized_counterexample_replay": {
     "status": "PASS",
     "replay_passed": true,
     "silent_misdecode_reproduced": true,
     "rtl_reference_model_cycle_match": true,
-    "report": "/home/rattan_0500/MORPH/traceforge/reports/uart_rx_counterexample_replay_report.json"
+    "report": "$MORPH_ROOT/traceforge/reports/uart_rx_counterexample_replay_report.json"
   },
   "uart_timing_contract_audit": {
     "status": "PASS",
     "in_envelope_cases": 384,
     "in_envelope_passed": 384,
     "contract_violations": 0,
-    "report": "/home/rattan_0500/MORPH/traceforge/reports/uart_rx_contract_audit.json"
+    "report": "$MORPH_ROOT/traceforge/reports/uart_rx_contract_audit.json"
   },
   "contract_engine_unit_tests": {
     "status": "PASS",
     "passed": 6,
-    "log": "/home/rattan_0500/MORPH/traceforge/rtl_run/release_gate_v0.2.3/contract_engine_tests.log"
+    "log": "$MORPH_ROOT/traceforge/rtl_run/release_gate_v0.2.3/contract_engine_tests.log"
   },
   "uart_evidence_contract": {
     "status": "FAIL",
@@ -72,7 +72,7 @@
     "checks_passed": 12,
     "checks_total": 12,
     "checks_failed": null,
-    "report": "/home/rattan_0500/MORPH/traceforge/reports/uart_rx_evidence_v0_1.audit.json"
+    "report": "$MORPH_ROOT/traceforge/reports/uart_rx_evidence_v0_1.audit.json"
   },
   "trace_sha256": {
     "spi_mode0_a5_trace.json": "516c33a15eda2064747a696490df8e884d949d9f74db324c6cfab10534b34c0d",

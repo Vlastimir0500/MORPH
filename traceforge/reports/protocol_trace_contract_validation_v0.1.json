@@ -283,9 +283,9 @@
   "rtl_sha256_current": "6a395e2d635920070fd31c1c20c9722e4aafcad64c8c37a3921dd26ef5399552",
   "tinytapeout_engine_sha256": "6a395e2d635920070fd31c1c20c9722e4aafcad64c8c37a3921dd26ef5399552",
   "trace_files": [
-    "/home/rattan_0500/MORPH/traceforge/rtl_run/protocol_traces/spi_mode0_a5_trace.json",
-    "/home/rattan_0500/MORPH/traceforge/rtl_run/protocol_traces/i2c_address_probe_ack_trace.json",
-    "/home/rattan_0500/MORPH/traceforge/rtl_run/protocol_traces/i2c_nack_trace.json"
+    "$MORPH_ROOT/traceforge/rtl_run/protocol_traces/spi_mode0_a5_trace.json",
+    "$MORPH_ROOT/traceforge/rtl_run/protocol_traces/i2c_address_probe_ack_trace.json",
+    "$MORPH_ROOT/traceforge/rtl_run/protocol_traces/i2c_nack_trace.json"
   ],
   "spi_observations": {
     "samples": 406,

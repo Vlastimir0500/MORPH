@@ -44,7 +44,7 @@ should be re-read before submission.
 | Constraint | Status |
 |:--|:--|
 | IHP SG13CMOS5L, tile allocation 8×4 | ✔ unchanged |
-| Top module `tt_um_rattandeep_morph_v2`, standard TT pinout | ✔ unchanged |
+| Top module (as declared in `info.yaml`), standard TT pinout | ✔ unchanged |
 | `info.yaml` valid; precheck passes | ✔ at `1290ce4` |
 | Clock: design constrained to 20 ns | ✔ setup slack ≥ 6.595 ns at every corner |
 

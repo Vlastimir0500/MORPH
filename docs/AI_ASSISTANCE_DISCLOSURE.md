@@ -50,4 +50,24 @@ figures are rendered from the signed-off GDS and DEF, and charts and waveforms
 are computed from repository artifacts by those scripts. Every number in the
 README was checked against the reports and tool outputs it cites.
 
+## Research manuscript
+
+`docs/research/MORPH_X_Research_Paper.pdf` carries an embedded C2PA Content
+Credential recording that the PDF was created with OpenAI ChatGPT
+(`gpt-6-thinking`) on 2026-11-19. The manuscript's own declarations section
+also states that AI assistance was used in its preparation.
+
+## Privacy pass (December 2026)
+
+Also with Claude Code, under the maintainer's direction, the project's public
+identity was changed to the pseudonym Vlastimir. Personal home-directory paths
+in archived reports and simulation builds were replaced by `$MORPH_ROOT` and
+`$OSS_CAD_SUITE`; no result, count or timing in those files changed. Caption
+text naming the top-cell identifier was repainted in three figures (see the
+provenance notes). In the research PDF only the page-1 byline and the Author
+metadata were changed. Its Content Credential is kept, but the credential's
+hash binding refers to the original file. That signed original is blob
+`f2ab0b5` (commit `08284e8`) in this repository's history. No RTL, netlist,
+GDS, Tiny Tapeout configuration or top-module name was changed.
+
 The project maintainer should expand this statement if any tool or assistance details are omitted. Jane Street explicitly permits AI tools but requests disclosure in the write-up.

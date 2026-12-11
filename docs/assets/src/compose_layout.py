@@ -68,7 +68,7 @@ def die_figure(masks, meta):
     canvas.paste(img, (pad_x, pad_t))
     d = ImageDraw.Draw(canvas)
     d.rectangle([pad_x - 1, pad_t - 1, pad_x + W, pad_t + img.height], outline=hex_rgb(CYAN), width=2)
-    d.text((pad_x, 34), "SIGNED-OFF LAYOUT  ·  tt_um_rattandeep_morph_v2", font=font("sans_bold", 34), fill=hex_rgb(WHITE))
+    d.text((pad_x, 34), "SIGNED-OFF LAYOUT  ·  MORPH V2 top cell", font=font("sans_bold", 34), fill=hex_rgb(WHITE))
     d.text((pad_x, 80), "IHP SG13CMOS5L  ·  Tiny Tapeout 8×4 tiles  ·  1724.16 × 710.64 µm  ·  rendered from the GDS of CI run 44727701671",
            font=font("sans", 24), fill=hex_rgb(STEEL))
     # scale bar: 200 um

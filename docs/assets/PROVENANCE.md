@@ -53,5 +53,13 @@ CI artifacts (KLayout needed). Fonts are not bundled. SVG text uses system
 font fallbacks; raster images embed glyph pixels only (Ubuntu font family,
 Ubuntu Font Licence).
 
+Caption edit, 2026-12-11: in `morph-die-layout.webp` and
+`morph-exploded-view.webp` the caption text naming the top-cell identifier was
+repainted to read "MORPH V2 top cell", matching the current generator source.
+Layout pixels were not redrawn; the files were re-encoded once at the
+generator's settings (WebP quality 90), PSNR outside the caption 40.7 dB and
+44.1 dB. The input GDS and its SHA-256 above are unchanged.
+
 The earlier README figures in [`assets/readme/`](../../assets/readme/) are kept
-unchanged, with their own [provenance notes](../../assets/readme/PROVENANCE.md).
+unchanged apart from the same caption edit in `real-gds.png`, with their own
+[provenance notes](../../assets/readme/PROVENANCE.md).

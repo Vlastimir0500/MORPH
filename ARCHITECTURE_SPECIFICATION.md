@@ -9,7 +9,7 @@ is unchanged ([PHYSICAL_QUALIFICATION.md](PHYSICAL_QUALIFICATION.md)).
 ## 1. Hardware (frozen at 1290ce4)
 
 ```
-            Tiny Tapeout pins                       tt_um_rattandeep_morph_v2
+            Tiny Tapeout pins                       MORPH V2 top module
   ui_in[7]  program_mode ─────────┐
   ui_in[6]  high byte / trace rd  │   ┌──────────────── morph_engine_v2 ───────────────┐
   ui_in[5:0] address ─────────────┼──▶│ 64 × 16-bit program memory                      │
