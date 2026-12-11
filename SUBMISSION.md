@@ -6,6 +6,12 @@
 - **Deadline:** January 18, 2027
 - **Status:** engineering-qualified in earlier exact-commit CI runs; verify all jobs on this release's **own commit** before submission. Silicon has **not** been fabricated.
 
+> **Final campaign (December 2026).** The entry point for the final write-up
+> is [COMPETITION_SUBMISSION.md](COMPETITION_SUBMISSION.md). It covers
+> protocols added after the hardware was frozen and verified on the
+> signed-off netlist, a timing synthesizer with certificates, and timing
+> theorems proved on the production RTL. The hardware is unchanged.
+
 ## For judges: where to look first
 
 | Question | Primary evidence |

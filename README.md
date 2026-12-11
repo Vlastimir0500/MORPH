@@ -27,7 +27,7 @@
 </p>
 
 > [!TIP]
-> **Jane Street judges:** Start with the [submission and reproducibility guide](SUBMISSION.md). The release branch must pass its own exact-commit GDS/precheck and formal workflows; earlier M6 evidence is linked below.
+> **Jane Street judges:** Start with the [final competition write-up](COMPETITION_SUBMISSION.md), then the [submission and reproducibility guide](SUBMISSION.md). The release branch must pass its own exact-commit GDS/precheck and formal workflows; earlier M6 evidence is linked below.
 
 > [!IMPORTANT]
 > **Engineering-qualified RTL and GDS flow ≠ manufactured silicon.** MORPH X has passed the tests and GitHub physical-design gates linked below, but no fabricated-device performance, analog compliance, or third-party blind protocol adaptation is claimed. The opening hero is **concept artwork**; the routed GDS shown later is a **real KLayout inspection**.
