@@ -46,6 +46,27 @@ jobs:
       - name: Run software and RTL differential regressions
         run: python -m pytest -q sim
 
+      - name: Rebuild post-freeze protocol suite and certificates
+        run: |
+          python compiler/morph_postfreeze.py --out build/postfreeze
+          for f in protocols/postfreeze/*.hex; do cmp "$f" "build/postfreeze/$(basename "$f")"; done
+
+      - name: Reproduce benchmark suite
+        run: |
+          python scripts/morph_benchmarks.py
+          git diff --exit-code benchmark_results.csv
+
+      - name: Publish benchmark and certificate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-temporal-evidence
+          path: |
+            benchmark_results.csv
+            build/benchmarks/
+            build/postfreeze/
+          if-no-files-found: warn
+
       - name: Synthesize production V2 engine
         shell: bash
         run: |
@@ -108,6 +129,9 @@ jobs:
           if tests == 0 or failures:
               sys.exit(1)
           PY
+
+      - name: Run post-freeze protocols on the RTL top level
+        run: bash scripts/run_postfreeze_hw.sh rtl
 
       - name: Publish Cocotb results
         if: always()
@@ -286,3 +310,18 @@ jobs:
           cmp rtl/morph_engine_v2.sv src/morph_engine.sv
 
       - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+
+      # The gl_test action installs Icarus 13, cocotb and the IHP cell models
+      # (PDK_ROOT is exported through GITHUB_ENV), and leaves this run's
+      # netlist in test/gate_level_netlist.v.
+      - name: Post-freeze protocols on this run's gate-level netlist
+        shell: bash
+        run: |
+          cd test
+          make clean
+          GATES=yes make COCOTB_TEST_MODULES=test_postfreeze
+          python -m cocotb_tools.check_results results.xml
+
+      - name: Post-freeze protocols on the frozen 1290ce4 signed-off netlist
+        shell: bash
+        run: bash scripts/run_postfreeze_hw.sh gl

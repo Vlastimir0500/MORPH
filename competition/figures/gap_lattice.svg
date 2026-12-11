@@ -1,0 +1,29 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='632' height='140' viewBox='0 0 632 140'>
+<rect width='100%' height='100%' fill='white'/>
+<text x='40' y='24' font-family='DejaVu Sans, Arial, sans-serif' font-size='16' font-weight='bold'>Theorem T2: gaps between output events (cycles)</text>
+<rect x='40' y='60' width='40' height='40' fill='#c62828'/>
+<text x='60' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>1</text>
+<rect x='86' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='106' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>2</text>
+<rect x='132' y='60' width='40' height='40' fill='#c62828'/>
+<text x='152' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>3</text>
+<rect x='178' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='198' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>4</text>
+<rect x='224' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='244' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>5</text>
+<rect x='270' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='290' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>6</text>
+<rect x='316' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='336' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>7</text>
+<rect x='362' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='382' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>8</text>
+<rect x='408' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='428' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>9</text>
+<rect x='454' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='474' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>10</text>
+<rect x='500' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='520' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>11</text>
+<rect x='546' y='60' width='40' height='40' fill='#2e7d32'/>
+<text x='566' y='85' font-family='DejaVu Sans, Arial, sans-serif' font-size='14' fill='white' text-anchor='middle'>12</text>
+<text x='40' y='124' font-family='DejaVu Sans, Arial, sans-serif' font-size='11'>green: reachable (C_gap2/4/5 covers); red: impossible in fault-free execution (proved, unbounded)</text>
+</svg>

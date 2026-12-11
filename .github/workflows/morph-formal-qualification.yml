@@ -11,7 +11,7 @@ permissions:
 jobs:
   formal-qualification:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +30,9 @@ jobs:
       - name: Prove MORPH safety invariants
         run: bash formal/qualification/run.sh
 
+      - name: Prove MORPH temporal theorems T1-T5
+        run: bash formal/temporal/run.sh
+
       - name: Publish formal proof logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,4 +45,10 @@ jobs:
             build/formal/fault/logfile.txt
             build/formal/fault/status
             build/formal/fault/engine_0/logfile.txt
+            build/formal/temporal_kind/logfile.txt
+            build/formal/temporal_kind/status
+            build/formal/temporal_negative/*/run/status
+            build/formal/temporal_cover/logfile.txt
+            build/formal/temporal_cover/status
+            build/formal/temporal_cover/engine_0/*.vcd
           if-no-files-found: warn

@@ -1,0 +1,143 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='954' height='294' viewBox='0 0 954 294'>
+<rect width='100%' height='100%' fill='white'/>
+<text x='250' y='24' font-family='DejaVu Sans, Arial, sans-serif' font-size='16' font-weight='bold'>Feasibility frontier on the frozen MORPH V2 ISA (certified per cell)</text>
+<text x='269.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>1</text>
+<text x='307.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>2</text>
+<text x='345.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>4</text>
+<text x='383.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>5</text>
+<text x='421.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>8</text>
+<text x='459.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>10</text>
+<text x='497.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>12</text>
+<text x='535.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>16</text>
+<text x='573.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>20</text>
+<text x='611.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>25</text>
+<text x='649.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>32</text>
+<text x='687.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>40</text>
+<text x='725.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>48</text>
+<text x='763.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>50</text>
+<text x='801.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>60</text>
+<text x='839.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>66</text>
+<text x='877.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>75</text>
+<text x='915.0' y='52' font-family='DejaVu Sans, Arial, sans-serif' font-size='11' text-anchor='middle'>100</text>
+<text x='592.0' y='34' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='middle'>engine clock (MHz)</text>
+<text x='242' y='79.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end'>WS2812B (2 LEDs)</text>
+<rect x='250' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 1 MHz: timing (52 words)</title></rect>
+<rect x='288' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 2 MHz: timing (52 words)</title></rect>
+<rect x='326' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 4 MHz: timing (52 words)</title></rect>
+<rect x='364' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 5 MHz: timing (52 words)</title></rect>
+<rect x='402' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 8 MHz: timing (52 words)</title></rect>
+<rect x='440' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 10 MHz: timing (52 words)</title></rect>
+<rect x='478' y='60' width='36' height='28' fill='#c62828'><title>WS2812B (2 LEDs) @ 12 MHz: timing (52 words)</title></rect>
+<rect x='516' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 16 MHz: feasible (52 words)</title></rect>
+<rect x='554' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 20 MHz: feasible (52 words)</title></rect>
+<rect x='592' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 25 MHz: feasible (52 words)</title></rect>
+<rect x='630' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 32 MHz: feasible (52 words)</title></rect>
+<rect x='668' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 40 MHz: feasible (52 words)</title></rect>
+<rect x='706' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 48 MHz: feasible (52 words)</title></rect>
+<rect x='744' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 50 MHz: feasible (52 words)</title></rect>
+<rect x='782' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 60 MHz: feasible (53 words)</title></rect>
+<rect x='820' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 66 MHz: feasible (53 words)</title></rect>
+<rect x='858' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 75 MHz: feasible (53 words)</title></rect>
+<rect x='896' y='60' width='36' height='28' fill='#2e7d32'><title>WS2812B (2 LEDs) @ 100 MHz: feasible (53 words)</title></rect>
+<text x='242' y='109.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end'>DMX512 (6 slots)</text>
+<rect x='250' y='90' width='36' height='28' fill='#c62828'><title>DMX512 (6 slots) @ 1 MHz: timing (55 words)</title></rect>
+<rect x='288' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 2 MHz: feasible (55 words)</title></rect>
+<rect x='326' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 4 MHz: feasible (55 words)</title></rect>
+<rect x='364' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 5 MHz: feasible (55 words)</title></rect>
+<rect x='402' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 8 MHz: feasible (55 words)</title></rect>
+<rect x='440' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 10 MHz: feasible (55 words)</title></rect>
+<rect x='478' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 12 MHz: feasible (55 words)</title></rect>
+<rect x='516' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 16 MHz: feasible (55 words)</title></rect>
+<rect x='554' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 20 MHz: feasible (56 words)</title></rect>
+<rect x='592' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 25 MHz: feasible (56 words)</title></rect>
+<rect x='630' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 32 MHz: feasible (56 words)</title></rect>
+<rect x='668' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 40 MHz: feasible (63 words)</title></rect>
+<rect x='706' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 48 MHz: feasible (63 words)</title></rect>
+<rect x='744' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 50 MHz: feasible (64 words)</title></rect>
+<rect x='782' y='90' width='36' height='28' fill='#2e7d32'><title>DMX512 (6 slots) @ 60 MHz: feasible (64 words)</title></rect>
+<rect x='820' y='90' width='36' height='28' fill='#ef6c00'><title>DMX512 (6 slots) @ 66 MHz: memory (83 words)</title></rect>
+<rect x='858' y='90' width='36' height='28' fill='#ef6c00'><title>DMX512 (6 slots) @ 75 MHz: memory (83 words)</title></rect>
+<rect x='896' y='90' width='36' height='28' fill='#ef6c00'><title>DMX512 (6 slots) @ 100 MHz: memory (91 words)</title></rect>
+<text x='242' y='139.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end'>1-Wire READ ROM</text>
+<rect x='250' y='120' width='36' height='28' fill='#c62828'><title>1-Wire READ ROM @ 1 MHz: timing (31 words)</title></rect>
+<rect x='288' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 2 MHz: feasible (31 words)</title></rect>
+<rect x='326' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 4 MHz: feasible (31 words)</title></rect>
+<rect x='364' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 5 MHz: feasible (33 words)</title></rect>
+<rect x='402' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 8 MHz: feasible (33 words)</title></rect>
+<rect x='440' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 10 MHz: feasible (35 words)</title></rect>
+<rect x='478' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 12 MHz: feasible (35 words)</title></rect>
+<rect x='516' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 16 MHz: feasible (37 words)</title></rect>
+<rect x='554' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 20 MHz: feasible (39 words)</title></rect>
+<rect x='592' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 25 MHz: feasible (41 words)</title></rect>
+<rect x='630' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 32 MHz: feasible (44 words)</title></rect>
+<rect x='668' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 40 MHz: feasible (49 words)</title></rect>
+<rect x='706' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 48 MHz: feasible (55 words)</title></rect>
+<rect x='744' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 50 MHz: feasible (55 words)</title></rect>
+<rect x='782' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 60 MHz: feasible (60 words)</title></rect>
+<rect x='820' y='120' width='36' height='28' fill='#2e7d32'><title>1-Wire READ ROM @ 66 MHz: feasible (64 words)</title></rect>
+<rect x='858' y='120' width='36' height='28' fill='#ef6c00'><title>1-Wire READ ROM @ 75 MHz: memory (68 words)</title></rect>
+<rect x='896' y='120' width='36' height='28' fill='#ef6c00'><title>1-Wire READ ROM @ 100 MHz: memory (83 words)</title></rect>
+<text x='242' y='169.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end'>Manchester 1 Mb/s exact (1 B)</text>
+<rect x='250' y='150' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s exact (1 B) @ 1 MHz: timing (38 words)</title></rect>
+<rect x='288' y='150' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s exact (1 B) @ 2 MHz: timing (38 words)</title></rect>
+<rect x='326' y='150' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s exact (1 B) @ 4 MHz: timing (38 words)</title></rect>
+<rect x='364' y='150' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s exact (1 B) @ 5 MHz: timing (38 words)</title></rect>
+<rect x='402' y='150' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s exact (1 B) @ 8 MHz: timing (38 words)</title></rect>
+<rect x='440' y='150' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s exact (1 B) @ 10 MHz: timing (38 words)</title></rect>
+<rect x='478' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 12 MHz: feasible (38 words)</title></rect>
+<rect x='516' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 16 MHz: feasible (38 words)</title></rect>
+<rect x='554' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 20 MHz: feasible (38 words)</title></rect>
+<rect x='592' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 25 MHz: feasible (38 words)</title></rect>
+<rect x='630' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 32 MHz: feasible (38 words)</title></rect>
+<rect x='668' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 40 MHz: feasible (38 words)</title></rect>
+<rect x='706' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 48 MHz: feasible (38 words)</title></rect>
+<rect x='744' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 50 MHz: feasible (38 words)</title></rect>
+<rect x='782' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 60 MHz: feasible (38 words)</title></rect>
+<rect x='820' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 66 MHz: feasible (38 words)</title></rect>
+<rect x='858' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 75 MHz: feasible (38 words)</title></rect>
+<rect x='896' y='150' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s exact (1 B) @ 100 MHz: feasible (38 words)</title></rect>
+<text x='242' y='199.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end'>Manchester 1 Mb/s compact (4 B)</text>
+<rect x='250' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 1 MHz: timing (36 words)</title></rect>
+<rect x='288' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 2 MHz: timing (36 words)</title></rect>
+<rect x='326' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 4 MHz: timing (36 words)</title></rect>
+<rect x='364' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 5 MHz: timing (36 words)</title></rect>
+<rect x='402' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 8 MHz: timing (36 words)</title></rect>
+<rect x='440' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 10 MHz: timing (36 words)</title></rect>
+<rect x='478' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 12 MHz: timing (36 words)</title></rect>
+<rect x='516' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 16 MHz: timing (36 words)</title></rect>
+<rect x='554' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 20 MHz: timing (36 words)</title></rect>
+<rect x='592' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 25 MHz: timing (36 words)</title></rect>
+<rect x='630' y='180' width='36' height='28' fill='#c62828'><title>Manchester 1 Mb/s compact (4 B) @ 32 MHz: timing (36 words)</title></rect>
+<rect x='668' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 40 MHz: feasible (36 words)</title></rect>
+<rect x='706' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 48 MHz: feasible (36 words)</title></rect>
+<rect x='744' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 50 MHz: feasible (36 words)</title></rect>
+<rect x='782' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 60 MHz: feasible (36 words)</title></rect>
+<rect x='820' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 66 MHz: feasible (36 words)</title></rect>
+<rect x='858' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 75 MHz: feasible (36 words)</title></rect>
+<rect x='896' y='180' width='36' height='28' fill='#2e7d32'><title>Manchester 1 Mb/s compact (4 B) @ 100 MHz: feasible (36 words)</title></rect>
+<text x='242' y='229.0' font-family='DejaVu Sans, Arial, sans-serif' font-size='12' text-anchor='end'>Manchester 10 Mb/s exact (1 B)</text>
+<rect x='250' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 1 MHz: timing (38 words)</title></rect>
+<rect x='288' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 2 MHz: timing (38 words)</title></rect>
+<rect x='326' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 4 MHz: timing (38 words)</title></rect>
+<rect x='364' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 5 MHz: timing (38 words)</title></rect>
+<rect x='402' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 8 MHz: timing (38 words)</title></rect>
+<rect x='440' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 10 MHz: timing (38 words)</title></rect>
+<rect x='478' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 12 MHz: timing (38 words)</title></rect>
+<rect x='516' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 16 MHz: timing (38 words)</title></rect>
+<rect x='554' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 20 MHz: timing (38 words)</title></rect>
+<rect x='592' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 25 MHz: timing (38 words)</title></rect>
+<rect x='630' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 32 MHz: timing (38 words)</title></rect>
+<rect x='668' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 40 MHz: timing (38 words)</title></rect>
+<rect x='706' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 48 MHz: timing (38 words)</title></rect>
+<rect x='744' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 50 MHz: timing (38 words)</title></rect>
+<rect x='782' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 60 MHz: timing (38 words)</title></rect>
+<rect x='820' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 66 MHz: timing (38 words)</title></rect>
+<rect x='858' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 75 MHz: timing (38 words)</title></rect>
+<rect x='896' y='210' width='36' height='28' fill='#c62828'><title>Manchester 10 Mb/s exact (1 B) @ 100 MHz: timing (38 words)</title></rect>
+<rect x='250' y='264' width='14' height='14' fill='#2e7d32'/>
+<text x='270' y='276' font-family='DejaVu Sans, Arial, sans-serif' font-size='11'>feasible (certificate re-checked on the model)</text>
+<rect x='510' y='264' width='14' height='14' fill='#c62828'/>
+<text x='530' y='276' font-family='DejaVu Sans, Arial, sans-serif' font-size='11'>timing-infeasible (minimal conflicting windows)</text>
+<rect x='770' y='264' width='14' height='14' fill='#ef6c00'/>
+<text x='790' y='276' font-family='DejaVu Sans, Arial, sans-serif' font-size='11'>exceeds 64-word program memory</text>
+</svg>
