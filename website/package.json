@@ -1,16 +1,16 @@
 {
-  "name": "morph-engineering-observatory",
-  "version": "0.7.0",
+  "name": "morph-temporal-experience",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "prebuild": "npm run evidence",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "evidence": "node scripts/evidence/extract.mjs --check",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "data": "python3 -B scripts/export/build_data.py --repo ../.morph-src",
+    "data:check": "python3 -B scripts/export/build_data.py --repo ../.morph-src --check"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.2.0",

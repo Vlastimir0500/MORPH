@@ -1,0 +1,129 @@
+{
+ "gdsSha256": "a85915640317aead01dbcda21f2c18d78eb1dd15183448c4cbfebee5ca0581dd",
+ "packs": [
+  [
+   "nwell",
+   "activ",
+   "gatpoly"
+  ],
+  [
+   "cont",
+   "metal1",
+   "via1"
+  ],
+  [
+   "metal2",
+   "via2",
+   "metal3"
+  ],
+  [
+   "via3",
+   "metal4",
+   null
+  ]
+ ],
+ "views": {
+  "die": {
+   "boxUm": [
+    0.0,
+    0.0,
+    1724.16,
+    710.64
+   ],
+   "px": [
+    3200,
+    1319
+   ],
+   "files": [
+    {
+     "file": "layers/die-0.webp",
+     "sha256": "1a41264f6afd4f8a0c647d6adbf9c6ad8fcb6cb9e96a2abc54fc84d9bd202017",
+     "bytes": 98274
+    },
+    {
+     "file": "layers/die-1.webp",
+     "sha256": "00a81da9d0633bb8cc7b93ddcc74a8e601b600a7e3baf7d38dd05caf23567f11",
+     "bytes": 124546
+    },
+    {
+     "file": "layers/die-2.webp",
+     "sha256": "d55a7885c19e40a2104a8cfbd53bbffce6ff7a29bada3aba904a6eb431f422a7",
+     "bytes": 131076
+    },
+    {
+     "file": "layers/die-3.webp",
+     "sha256": "ca3121b4b56bd17418ed864f408214c8f86e442d75b7cff6af18c329cd755d84",
+     "bytes": 7868
+    }
+   ]
+  },
+  "logic": {
+   "boxUm": [
+    0.0,
+    180.0,
+    560.0,
+    710.64
+   ],
+   "px": [
+    2240,
+    2122
+   ],
+   "files": [
+    {
+     "file": "layers/logic-0.webp",
+     "sha256": "1dbd344ad980085a2c7978020b060ca320c369a95d4999573293d820e7cb865b",
+     "bytes": 247680
+    },
+    {
+     "file": "layers/logic-1.webp",
+     "sha256": "4378008f84ca30a199960e34645c011b0f91d4eec29bd1415f4aa6e5411bde1b",
+     "bytes": 360594
+    },
+    {
+     "file": "layers/logic-2.webp",
+     "sha256": "42e63ebede819416feea5ba8b1933ab4d119880fe5ff7a178e0da4fb32515c52",
+     "bytes": 294246
+    },
+    {
+     "file": "layers/logic-3.webp",
+     "sha256": "ccaab4c4dec9e0d163c06842063f23f08cdf517dae9c7d566443ad9a95c671d5",
+     "bytes": 11124
+    }
+   ]
+  },
+  "detail": {
+   "boxUm": [
+    100.0,
+    590.0,
+    160.0,
+    620.0
+   ],
+   "px": [
+    2400,
+    1200
+   ],
+   "files": [
+    {
+     "file": "layers/detail-0.webp",
+     "sha256": "7c354576f018976e7471c0a7f47dcebc636be5db33cff37212800553355fe295",
+     "bytes": 11700
+    },
+    {
+     "file": "layers/detail-1.webp",
+     "sha256": "c0d2150dda8c6ae884ebc9a23982da9412e8fa51c08bcb20ce3104ece5af20f8",
+     "bytes": 20758
+    },
+    {
+     "file": "layers/detail-2.webp",
+     "sha256": "fbd93ada2c5212a6b6d7608740bb05cf16647906f3fc90b0fa1ae0641f9fbf86",
+     "bytes": 7234
+    },
+    {
+     "file": "layers/detail-3.webp",
+     "sha256": "1a74436fcd9ea8718413f77383041989a82bb06c987c4e0b1d7b1a90863c9ac0",
+     "bytes": 772
+    }
+   ]
+  }
+ }
+}
