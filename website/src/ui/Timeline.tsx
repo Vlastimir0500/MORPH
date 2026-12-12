@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import {Minus, Plus} from 'lucide-react'
 import {sim, windowOf, type Sim} from '../sim/clock'
 import {decode, rleAt} from '../sim/engine'
+import {watch} from './watch'
 import {currentStep, gapsOf, stepIndex} from '../sim/state'
 
 const PIN_NAMES: Record<string, string[]> = {spi_mode0_a5: ['CS', 'MOSI', 'SCK']}
@@ -27,9 +28,9 @@ export function Timeline({gaps = true}: {gaps?: boolean}) {
 
   useEffect(() => {
     const c = ref.current!, ctx = c.getContext('2d')!
-    let visible = true, span = windowOf(sim.program), lastAria = 0
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting }, {rootMargin: '80px'})
-    io.observe(c)
+    let span = windowOf(sim.program), lastAria = 0, font = false
+    void document.fonts.ready.then(() => { font = false })
+    const box = watch(c)
 
     const draw = (s: Sim, dt: number) => {
       const p = s.program, t = s.trace, oneWire = Boolean(p.slaveLow)
@@ -37,7 +38,7 @@ export function Timeline({gaps = true}: {gaps?: boolean}) {
       const pins = [...ins.map(q => ~q), ...(oneWire ? [0] : p.pins.length ? p.pins : [0])] // ~q is input q
       const list = gaps ? gapsOf(s) : [], G = p.measure?.constraints ?? []
       const laneH = pins.length > 1 ? 34 : 46, H = 164 // the same for every program: three lanes, or one and its gaps
-      if (!visible) return
+      if (!box.visible) return
       const now = performance.now()
       if (now - lastAria > 400) {
         lastAria = now
@@ -47,15 +48,16 @@ export function Timeline({gaps = true}: {gaps?: boolean}) {
       const want = windowOf(p) / zoomRef.current
       span += (want - span) * Math.min(1, dt * 8)
       if (Math.abs(span - want) < 0.5) span = want
-      const dpr = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth
-      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr) }
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = box.width
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); font = false }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
       const left = GUTTER, right = W, head = left + (right - left) * HEAD, k = (right - left) / span
       const x = (i: number) => head + (i - s.t) * k
       const i0 = Math.max(0, Math.floor(s.t - (head - left) / k)), i1 = Math.min(t.length - 1, Math.ceil(s.t + (right - head) / k))
       ctx.textBaseline = 'middle'
-      ctx.font = '10px "IBM Plex Mono", monospace'
+      // resizing the canvas resets the font; setting it on every frame would force a style pass each time
+      if (!font) { ctx.font = '10px "IBM Plex Mono", monospace'; font = true }
 
       ctx.save()
       ctx.beginPath(); ctx.rect(left, 0, right - left, H); ctx.clip()
@@ -170,7 +172,7 @@ export function Timeline({gaps = true}: {gaps?: boolean}) {
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('keydown', keys)
     const off = sim.onFrame(draw)
     return () => {
-      off(); io.disconnect()
+      off(); box.stop()
       c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move)
       c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.removeEventListener('keydown', keys)
     }

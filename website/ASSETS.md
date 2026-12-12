@@ -13,6 +13,10 @@ Site code, drawings and scripts are original MORPH work under the repository [li
 
 Everything else on the page is drawn in the browser from the data below.
 
+## Sound
+
+The soundtrack is an original ambient score, synthesised in the browser by `src/audio/score.ts`. It contains no recording, sample or existing melody, and no audio file is served.
+
 ## Data
 
 | File in `src/data/` | Made by | From |

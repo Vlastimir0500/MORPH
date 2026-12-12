@@ -22,6 +22,8 @@ import {Benchmarks} from './chapters/Benchmarks'
 import {Footer, Research} from './chapters/Research'
 import {REPO} from './data'
 import {sim} from './sim/clock'
+import {sound} from './audio/sound'
+import {SoundControl} from './ui/SoundControl'
 
 function Rail() {
   const [active, setActive] = useState('hero')
@@ -32,9 +34,9 @@ function Rail() {
     CHAPTERS.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
   }, [])
-  // the replay chapter runs its own program; passing through quickly does not start it
+  // the music follows the chapter, and the replay chapter runs its own program; passing through quickly starts neither
   useEffect(() => {
-    const timer = setTimeout(() => sim.cue(active === 'replay' ? 'replay' : null), 220)
+    const timer = setTimeout(() => { sound.arrive(active); sim.cue(active === 'replay' ? 'replay' : null) }, 220)
     return () => clearTimeout(timer)
   }, [active])
   return <nav className="rail" aria-label="Chapters">
@@ -47,7 +49,8 @@ function Top() {
   return <header className="top">
     <a href="#hero" className="top-mark" aria-label="MORPH, back to top"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden><path d="M4 24V8l6 9 6-9 6 9 6-9v16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="miter"/></svg>MORPH</a>
     <span className="top-tag">temporal protocol engine · competition entry</span>
-    <a className="top-link" href={REPO}><Github size={15}/><span>Repository</span></a>
+    <SoundControl/>
+    <a className="top-link" href={REPO} aria-label="Repository"><Github size={15}/><span>Repository</span></a>
   </header>
 }
 

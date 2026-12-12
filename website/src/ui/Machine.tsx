@@ -2,6 +2,7 @@ import katex from 'katex'
 import {useEffect, useMemo, useRef} from 'react'
 import {postfreeze, programs, type Program} from '../data'
 import {useSim, sim} from '../sim/clock'
+import {watch} from './watch'
 import {decode, hex, PHASES} from '../sim/engine'
 import {currentStep, gapsOf, stepCost, stepProgress} from '../sim/state'
 import {costOf, type Trace} from '../sim/trace'
@@ -63,9 +64,13 @@ export function Listing({rows = 13, label = 'Program listing'}: {rows?: number; 
     const y = pc * ROW, top = el.scrollTop, h = el.clientHeight
     if (y < top + ROW || y > top + h - 2 * ROW) el.scrollTop = Math.round((y - h / 2) / ROW) * ROW
   }, [pc, words])
-  useEffect(() => sim.onFrame(s => {
-    box.current?.querySelector<HTMLElement>('li.on')?.style.setProperty('--p', stepProgress(s).toFixed(3))
-  }), [])
+  useEffect(() => {
+    const seen = watch(box.current!)
+    const off = sim.onFrame(s => {
+      if (seen.visible) box.current?.querySelector<HTMLElement>('li.on')?.style.setProperty('--p', stepProgress(s).toFixed(3))
+    })
+    return () => { off(); seen.stop() }
+  }, [])
   return <div className="listing" ref={box} style={{height: rows * ROW}} tabIndex={0} role="region" aria-label={label}>
     <ol>{words.map((w, a) => {
       const d = decode(w, a)
@@ -92,17 +97,23 @@ export function FSM() {
   const token = useRef<SVGCircleElement>(null)
   const paths = useRef<(SVGPathElement | null)[]>([])
   useEffect(() => {
-    let from = -1, to = -1, u = 1
-    return sim.onFrame((s, dt) => {
+    let from = -1, to = -1, u = 1, length = 0
+    const box = watch(token.current!.ownerSVGElement!)
+    const off = sim.onFrame((s, dt) => {
+      if (!box.visible) return
       const t = s.trace, i = s.index, p = t.phase[i], q = i > 0 ? t.phase[i - 1] : p
-      if (q !== p && (q !== from || p !== to)) { from = q; to = p; u = 0 }
+      const el = () => paths.current[EDGES.findIndex(e => e[0] === from && e[1] === to)]
+      if (q !== p && (q !== from || p !== to)) { from = q; to = p; u = 0; length = el()?.getTotalLength() ?? 0 }
+      else if (u === 1) return // the token has arrived and is hidden
       u = Math.min(1, u + dt * Math.max(3.5, s.rate))
-      const el = paths.current[EDGES.findIndex(e => e[0] === from && e[1] === to)], c = token.current
+      const c = token.current
       if (!c) return
-      if (!el) { c.setAttribute('opacity', '0'); return }
-      const pt = el.getPointAtLength(el.getTotalLength() * u)
+      const path = el()
+      if (!path) { c.setAttribute('opacity', '0'); u = 1; return }
+      const pt = path.getPointAtLength(length * u)
       c.setAttribute('cx', pt.x.toFixed(1)); c.setAttribute('cy', pt.y.toFixed(1)); c.setAttribute('opacity', u < 1 ? '1' : '0')
     })
+    return () => { off(); box.stop() }
   }, [])
   return <svg className="fsm" viewBox="0 0 500 204" role="img" aria-label={`Engine state machine, current state ${PHASES[phase]}`}>
     <defs><marker id="fa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8b97a7"/></marker></defs>
@@ -167,9 +178,10 @@ export function LiveWindows() {
   const G = p.measure?.constraints
   useEffect(() => {
     if (!G) return
-    return sim.onFrame(s => {
+    const seen = watch(box.current!)
+    const off = sim.onFrame(s => {
       const el = box.current
-      if (!el || s.program !== p) return
+      if (!el || !seen.visible || s.program !== p) return
       const gaps = gapsOf(s)
       G.forEach((q, k) => {
         const row = el.children[k] as HTMLElement | undefined
@@ -184,7 +196,8 @@ export function LiveWindows() {
         const state = live !== null ? 'live' : v === null ? 'idle' : ok ? 'ok' : 'bad'
         if (row.dataset.state !== state) row.dataset.state = state
         const dot = row.querySelector<HTMLElement>('.dot')!
-        dot.style.left = Math.min(100, (v ?? 0) / scaleOf(q) * 100) + '%'
+        const left = Math.min(100, (v ?? 0) / scaleOf(q) * 100).toFixed(2) + '%'
+        if (dot.style.left !== left) dot.style.left = left
         const text = v === null ? '—' : `${Math.floor(v).toLocaleString('en')}`
         const out = row.querySelector('.gapv b')!
         if (out.textContent !== text) out.textContent = text
@@ -192,6 +205,7 @@ export function LiveWindows() {
         if (cnt.textContent !== c) cnt.textContent = c
       })
     })
+    return () => { off(); seen.stop() }
   }, [p, G])
   if (!G) return <div className="sweep-rows"><p className="callout">{p.label} has no certificate. Choose one of the five post-freeze protocols to see its windows.</p></div>
   return <div className="sweep-rows" ref={box}>

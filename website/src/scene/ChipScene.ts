@@ -180,6 +180,8 @@ export class ChipScene {
   private lastDraw = 0
   private stale = true
   private shown: unknown[] = []
+  /** 0…1, from the soundtrack: the glow rises with each chord.  It carries no information about the chip. */
+  swell = 0
   private focusGroup = 0
   private focusAmount = 0
   readonly anchors: Record<string, THREE.Vector3> = {}
@@ -500,6 +502,8 @@ export class ChipScene {
     for (const a of Object.values(this.arcs)) a.mat.uniforms.opacity.value = moving * (1 - P.explode) * (1 - this.focusAmount)
     for (const c of this.curtains) c.lineMat.opacity = c.mat.uniforms.opacity.value = moving * (1 - 0.8 * this.focusAmount)
 
+    this.bloom.strength = 0.5 + 0.2 * this.swell
+    this.renderer.toneMappingExposure = 1 + 0.07 * this.swell
     this.sync(s, dt)
     this.composer.render()
     const now = performance.now()

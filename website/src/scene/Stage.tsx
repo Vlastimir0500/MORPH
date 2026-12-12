@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {sim, type Sim} from '../sim/clock'
 import {decode, hex, PHASES} from '../sim/engine'
+import {sound} from '../audio/sound'
 import {captureWords} from '../sim/state'
 import {approach, poseNow} from './choreography'
 import {LAYER_NAMES, LAYER_ORDER} from './layers'
@@ -49,7 +50,8 @@ export function Stage() {
       if (disposed) return
       try { scene = new ChipScene(c, phys.default as never, regs.default as never, base) } catch { setMode('fallback'); return }
       const S = scene
-      const fit = () => S.resize(c.clientWidth, c.clientHeight)
+      let w = 0, h = 0 // kept here: reading them from the canvas on every frame would force a layout
+      const fit = () => { w = c.clientWidth; h = c.clientHeight; S.resize(w, h) }
       fit()
       const ro = new ResizeObserver(fit); ro.observe(c)
       const lost = (e: Event) => { e.preventDefault(); stop(); setMode('fallback') }
@@ -67,12 +69,11 @@ export function Stage() {
         const still = reducedMotion()
         if (dirty) { target = poseNow(); dirty = false }
         approach(S.pose, target, still ? 1 : 1 - Math.exp(-dt * 5))
-        S.still = still; S.focus = focus
+        S.still = still; S.focus = focus; S.swell = still ? 0 : sound.swell()
         const P = S.pose, visible = P.opacity > 0.012
         if (visible !== shown) { shown = visible; c.style.visibility = over.style.visibility = visible ? 'visible' : 'hidden' }
         if (!visible) return
         S.frame(s, dt)
-        const w = c.clientWidth, h = c.clientHeight
 
         // Callouts: the control registers lie within a fraction of a millimetre of each other, so their
         // labels stand in a column beside the logic, with leader lines to the flip-flops.

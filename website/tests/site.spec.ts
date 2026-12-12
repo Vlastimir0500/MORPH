@@ -59,6 +59,17 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768],
   })
 }
 
+test('the bars at the top and bottom keep inside the window at every speed', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 720})
+  await open(page)
+  const speed = page.getByRole('slider', {name: 'Simulated cycles per second'})
+  for (const v of ['-1', '5', '10.5', '14']) {
+    await speed.fill(v)
+    expect(await page.evaluate(() => [...document.querySelectorAll('.dock-speed p, .dock-speed label, .dock-buttons, .top > *')]
+      .filter(e => e.getBoundingClientRect().right > innerWidth || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.className || e.tagName))).toEqual([])
+  }
+})
+
 test('the transport steps, resets, plays and follows the keyboard', async ({page}) => {
   await open(page)
   await choose(page, 'ws2812b_2led')
@@ -375,5 +386,77 @@ test('published files carry no personal data, source maps or debugging hooks', a
   expect(all).not.toMatch(/[\w.+-]+@(gmail|outlook|hotmail|yahoo|proton)\./i)
   expect(all).not.toMatch(/\/home\/|C:\\+Users|tt_um_|__morph|sourceMappingURL=/)
   await expect(page.getByRole('contentinfo')).toContainText('MORPH by Vlastimir')
-  await expect(page.getByRole('contentinfo').getByRole('link', {name: 'AI assistance'})).toHaveAttribute('href', /#ai-assistance$/)
+  await expect(page.locator('body')).not.toContainText(/AI assistance|AI-assisted|Claude|ChatGPT|Copilot/i)
+})
+
+test.describe('soundtrack', () => {
+  /** Measure what reaches the loudspeakers, by tapping whatever the page connects to them. */
+  async function listen(page: Page) {
+    await page.addInitScript(() => {
+      const w = window as unknown as {taps: AnalyserNode[]}, connect = AudioNode.prototype.connect as (...a: unknown[]) => AudioNode
+      w.taps = []
+      AudioNode.prototype.connect = function (this: AudioNode, ...a: unknown[]) {
+        if (a[0] instanceof AudioDestinationNode) {
+          const tap = this.context.createAnalyser(); tap.fftSize = 8192
+          connect.call(this, tap); w.taps.push(tap)
+        }
+        return connect.apply(this, a)
+      } as typeof AudioNode.prototype.connect
+    })
+    return {
+      level: () => page.evaluate(() => Math.max(0, ...(window as unknown as {taps: AnalyserNode[]}).taps.map(t => {
+        const d = new Float32Array(t.fftSize); t.getFloatTimeDomainData(d)
+        return Math.sqrt(d.reduce((n, x) => n + x * x, 0) / d.length)
+      }))),
+      contexts: () => page.evaluate(() => (window as unknown as {taps: AnalyserNode[]}).taps.map(t => t.context.state)),
+    }
+  }
+  const control = (page: Page) => page.getByRole('button', {name: 'Sound', exact: true})
+
+  test('waits for a click, plays on through the chapters, and follows the switch and the volume', async ({page}) => {
+    const files: string[] = []
+    page.on('request', r => files.push(r.url()))
+    const ear = await listen(page)
+    await open(page)
+    await page.waitForTimeout(800)
+    expect(await ear.contexts()).toEqual([])
+    expect(files.filter(f => /score/.test(f))).toEqual([])
+    await expect(control(page)).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.getByRole('slider', {name: 'Volume'})).toHaveValue('20')
+
+    await page.locator('#hero h1').click()
+    await expect(control(page)).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(ear.level, {timeout: 20_000}).toBeGreaterThan(0.003)
+    for (const id of ['execution', 'replay', 'physical', 'research']) {
+      await go(page, id, 0.3)
+      for (let i = 0; i < 6; i++) { await page.waitForTimeout(250); expect(await ear.level()).toBeGreaterThan(0.001) }
+    }
+    expect(await ear.contexts()).toEqual(['running']) // one player for the whole visit
+
+    const before = await ear.level()
+    await page.getByRole('slider', {name: 'Volume'}).fill('100')
+    await expect.poll(ear.level).toBeGreaterThan(before * 2)
+    expect(await ear.level()).toBeLessThan(0.5)
+
+    await control(page).click()
+    await expect(control(page)).toHaveAttribute('aria-pressed', 'false')
+    await expect.poll(ear.contexts, {timeout: 15_000}).toEqual(['suspended'])
+    await control(page).click()
+    await expect.poll(ear.contexts).toEqual(['running'])
+    await expect.poll(ear.level, {timeout: 15_000}).toBeGreaterThan(0.01)
+  })
+
+  test('stays off for a visitor who switched it off, and remembers the volume', async ({page}) => {
+    const ear = await listen(page)
+    await open(page)
+    await control(page).click()
+    await page.getByRole('slider', {name: 'Volume'}).fill('35')
+    await control(page).click()
+    await page.reload()
+    await expect(page.getByRole('slider', {name: 'Volume'})).toHaveValue('35')
+    await page.locator('#hero h1').click()
+    await page.waitForTimeout(600)
+    await expect(control(page)).toHaveAttribute('aria-pressed', 'false')
+    expect(await ear.contexts()).toEqual([])
+  })
 })

@@ -58,7 +58,7 @@ export function Dock() {
           <input type="range" min={-1} max={14} step={0.25} value={Math.log2(s.speed)} aria-label="Simulated cycles per second"
             aria-valuetext={`${Math.round(s.speed)} cycles per second`} onChange={e => sim.setSpeed(2 ** +e.target.value)}/>
         </label>
-        <p><b>{s.rate < 10 ? s.rate.toFixed(1) : Math.round(s.rate).toLocaleString('en')}</b> cycles/s, <b>{formatSlowdown(s.slow)}×</b> slower than 50 MHz</p>
+        <p><b>{s.rate < 10 ? s.rate.toFixed(1) : Math.round(s.rate).toLocaleString('en')}</b> cycles/s, <b>{formatSlowdown(s.slow)}×</b> slower<span> than 50 MHz</span></p>
         <label className="toggle"><input type="checkbox" checked={s.compress} onChange={e => sim.setCompress(e.target.checked)}/>
           <span>compress quiet stretches{s.warping && <em> · now</em>}</span></label>
       </div>

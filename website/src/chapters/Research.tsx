@@ -95,7 +95,7 @@ export function Footer() {
       <p><b>MORPH</b> by Vlastimir · Apache License 2.0 · <a href={REPO}>github.com/Vlastimir0500/MORPH</a></p>
       <p>Data: commit <a href={`${REPO}/commit/${meta.commit}`}><code>{meta.commit.slice(0, 7)}</code></a> of <code>{meta.branch}</code>;
         layout from signoff run 44727701671, commit 1290ce4. MORPH has not been fabricated.</p>
-      <p><a href={blob('COMPETITION_SUBMISSION.md') + '#ai-assistance'}>AI assistance</a> · <a href={import.meta.env.BASE_URL + 'third-party-licenses.txt'}>Third-party licences</a> ·
+      <p><a href={import.meta.env.BASE_URL + 'third-party-licenses.txt'}>Third-party licences</a> ·
         <a href={`${REPO}/tree/website-m6-atlas-f964df8`}> Previous version of this site</a></p>
     </div>
   </footer>
