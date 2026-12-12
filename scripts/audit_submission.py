@@ -5,6 +5,7 @@ This script does NOT prove ASIC functionality or replace GDS/precheck/formal CI.
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import re
 import subprocess
 import sys
 from urllib.parse import unquote
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 RTL_SHA = 'ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98'
@@ -53,6 +55,8 @@ def tracked_files() -> list[Path]:
 for relative in REQUIRED_FILES:
     if not (ROOT / relative).is_file():
         fail(f'Missing required file: {relative}')
+    elif not (ROOT / relative).read_bytes().strip():
+        warnings.append(f'Required file is empty: {relative}')
 if (ROOT / 'README.txt').exists():
     fail('Obsolete README.txt remains at root')
 
@@ -80,7 +84,10 @@ if info.exists():
 #     container homes are allowed; vendored upstream template files are skipped.
 #  2. Local, opt-in: terms listed one per line in a file OUTSIDE the repository
 #     (default ~/.config/morph/private-terms, override MORPH_PRIVATE_TERMS_FILE)
-#     must not occur in any visible file, text or binary.
+#     must not occur in any visible file, text or binary, including inside
+#     gzip files, compressed PDF streams and UTF-16 PDF metadata. Page text set
+#     in subset fonts is not decoded: after changing a PDF, also check the output
+#     of a PDF text extractor.
 # Technical identifiers fixed by the frozen netlist (the Tiny Tapeout top-module
 # name) are not rewritten; do not list them as private terms.
 HOME_PATH = re.compile(
@@ -93,6 +100,24 @@ THIRD_PARTY = ('tinytapeout-template-v2/tt/', 'tinytapeout-template-v2/test/tb.g
 terms_file = Path(os.environ.get('MORPH_PRIVATE_TERMS_FILE',
                                  Path.home() / '.config' / 'morph' / 'private-terms'))
 private_terms: list[bytes] = []
+
+def expanded(path: Path, blob: bytes) -> bytes:
+    """Return the file plus its gzip content, or its PDF streams and metadata."""
+    parts = [blob]
+    if path.suffix == '.gz':
+        parts.append(gzip.decompress(blob))
+    elif path.suffix.lower() == '.pdf':
+        for match in re.finditer(rb'stream\r?\n', blob):
+            try:
+                parts.append(zlib.decompressobj().decompress(blob[match.end():]))
+            except zlib.error:
+                pass  # not a Flate stream
+        for encoded in re.findall(rb'<\s*feff([0-9a-f\s]+)>', b'\n'.join(parts), re.I):
+            digits = b''.join(encoded.split()).decode('ascii')
+            text = bytes.fromhex(digits[:len(digits) // 4 * 4]).decode('utf-16-be', 'replace')
+            parts.append(text.encode('utf-8', 'replace'))
+    return b'\n'.join(parts)
+
 if terms_file.is_file():
     private_terms = [line.strip().lower().encode('utf-8')
                      for line in terms_file.read_text(encoding='utf-8').splitlines()
@@ -102,7 +127,7 @@ for path in tracked_files():
         continue
     relative = path.relative_to(ROOT).as_posix()
     blob = path.read_bytes()
-    lowered = blob.lower()
+    lowered = expanded(path, blob).lower() if private_terms else b''
     for term in private_terms:
         if term in lowered:
             fail('Private term listed in ' + str(terms_file) + ' found in: ' + relative)

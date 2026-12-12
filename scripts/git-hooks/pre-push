@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Refuse to publish new commits or annotated tags that expose an identity.
+# Commits already on the remote are not re-checked.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/identity-guard.sh" || exit 1
+remote="${1:-origin}"
+
+while read -r local_ref local_sha _ _; do
+    [[ -z "${local_sha:-}" || "$local_sha" =~ ^0+$ ]] && continue   # deletion
+    if [[ "$(git cat-file -t "$local_sha")" == tag ]]; then
+        tag="$(git cat-file tag "$local_sha")"
+        email="$(sed -n 's/^tagger .*<\([^>]*\)>.*/\1/p;/^$/q' <<< "$tag")"
+        [[ -n "$email" ]] && guard_email "tag $local_ref" "$email"
+        guard_stream "tag $local_ref" <<< "$tag"
+    fi
+    commits="$(git rev-list "$local_sha" --not --remotes="$remote")" || exit 1
+    for commit in $commits; do
+        short="${commit:0:8}"
+        guard_email "author of $short" "$(git show -s --format=%ae "$commit")"
+        guard_email "committer of $short" "$(git show -s --format=%ce "$commit")"
+        guard_stream "metadata or message of $short" < <(git cat-file commit "$commit")
+        while IFS=$'\t' read -r -d '' info && IFS= read -r -d '' path; do
+            read -r _ mode _ blob _ <<< "$info"
+            [[ "$mode" == 160000 ]] && continue   # submodule
+            guard_stream "path $path in $short" <<< "$path"
+            guard_stream "$path in $short" < <(git cat-file blob "$blob")
+        done < <(git diff-tree -r -m --root --no-commit-id --no-renames --diff-filter=AMT -z "$commit")
+    done
+done
+
+if (( guard_failed )); then
+    echo "identity-guard: push refused" >&2
+    exit 1
+fi

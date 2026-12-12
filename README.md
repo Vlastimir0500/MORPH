@@ -549,7 +549,7 @@ Original MORPH work is licensed under the [Apache License 2.0](LICENSE). Third-p
 
 ```bibtex
 @misc{morph2026,
-  author       = {{Vlastimir0500}},
+  author       = {{Vlastimir}},
   title        = {{MORPH}: a timing-exact programmable protocol engine for Tiny Tapeout},
   year         = {2026},
   howpublished = {\url{https://github.com/Vlastimir0500/MORPH}},

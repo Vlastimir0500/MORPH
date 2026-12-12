@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Refuse a commit whose identity or staged content is not publishable.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/identity-guard.sh" || exit 1
+
+for role in AUTHOR COMMITTER; do
+    ident="$(git var "GIT_${role}_IDENT")" || exit 1
+    email="${ident##*<}"
+    guard_email "$role identity" "${email%%>*}"
+    guard_stream "$role identity" <<< "$ident"
+done
+while IFS= read -r -d '' path; do
+    guard_stream "staged path $path" <<< "$path"
+    guard_stream "staged file $path" < <(git cat-file blob ":$path" 2>/dev/null)
+done < <(git diff --cached --name-only --diff-filter=ACMRT -z)
+
+if (( guard_failed )); then
+    echo "identity-guard: commit refused" >&2
+    exit 1
+fi
