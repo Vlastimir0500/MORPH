@@ -197,6 +197,7 @@ test('switching the protocol in one chapter switches it everywhere', async ({pag
   }
   await choose(page, 'uart_tx_a5')
   await expect(c.getByText('The chip is running another program.')).toBeVisible()
+  await expect(c.locator('.panel-title').first()).toContainText('UART TX') // the live panels are named after the running program
   await c.getByRole('button', {name: 'Load DMX512'}).click()
   await expect(dock(page).getByLabel('Program', {exact: true})).toHaveValue('dmx512_5ch')
 })
@@ -293,6 +294,27 @@ test('reduced motion: nothing moves until the visitor asks', async ({page}) => {
   const a = await page.screenshot()
   await page.waitForTimeout(500)
   expect((await page.screenshot()).equals(a)).toBe(true)
+})
+
+test('reduced motion: the die is drawn again only when something changed', async ({page}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as {draws: number}, gl = WebGL2RenderingContext.prototype
+    w.draws = 0
+    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'] as const) {
+      const draw = gl[name] as (...a: unknown[]) => void
+      ;(gl as unknown as Record<string, unknown>)[name] = function (...a: unknown[]) { w.draws++; draw.apply(this, a) }
+    }
+  })
+  const draws = () => page.evaluate(() => (window as unknown as {draws: number}).draws)
+  await open(page)
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(1500)
+  const idle = await draws()
+  expect(idle).toBeGreaterThan(0)
+  await page.waitForTimeout(1500)
+  expect(await draws()).toBe(idle)
+  await page.locator('body').press(']')
+  await expect.poll(draws).toBeGreaterThan(idle)
 })
 
 test.describe('with motion allowed', () => {

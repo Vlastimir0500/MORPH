@@ -146,7 +146,7 @@ h3.serif { font: 400 clamp(28px, 3vw, 40px)/1.1 var(--serif); margin: 0 0 14px; 
 
 /* timeline */
 .timeline { position: relative; }
-.timeline canvas { display: block; width: 100%; height: 150px; touch-action: pan-y; cursor: ew-resize; }
+.timeline canvas { display: block; width: 100%; height: 164px; touch-action: pan-y; cursor: ew-resize; }
 .timeline-zoom { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
 .timeline-zoom button { width: 26px; height: 26px; display: grid; place-items: center; background: var(--panel-solid); color: var(--silver); border: 1px solid var(--rule-strong); cursor: pointer; border-radius: 2px; }
 .timeline-zoom button:hover { color: var(--white); border-color: var(--steel); }
@@ -188,6 +188,7 @@ h3.serif { font: 400 clamp(28px, 3vw, 40px)/1.1 var(--serif); margin: 0 0 14px; 
 .ledger table { table-layout: fixed; }
 .ledger :is(th, td):first-child { width: 14%; }
 .ledger :is(th, td):nth-child(2) { width: 46%; }
+.ledger { min-height: 236px; }
 .ledger td { height: 27px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :is(.ledger, .checks, .mono-table, .builds) thead th { text-align: left; color: var(--steel); font: 400 12px var(--sans); border-bottom: 1px solid var(--rule-strong); padding: 4px 8px 5px 0; }
 :is(.ledger, .checks, .mono-table, .builds) td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--rule); }
@@ -243,7 +244,7 @@ input[type=checkbox] { accent-color: var(--cyan); width: 16px; height: 16px; mar
 .verdict { padding: 10px 14px; background: #0a1f27; font-size: 14px; color: var(--white); margin: 12px 0 0; }
 .verdict.empty { background: #2a1118; }
 .verdict.lattice { background: #2a2110; margin: 12px 0 0; }
-.sweep-rows { display: grid; gap: 12px; align-content: start; }
+.sweep-rows { display: grid; gap: 12px; align-content: center; min-height: 268px; }
 .sweep-row { display: grid; grid-template-columns: 124px minmax(60px, 1fr) 190px 46px; gap: 12px; align-items: center; font: 400 12px var(--mono); font-variant-numeric: tabular-nums; }
 .sweep-row > code { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .track { position: relative; display: block; height: 18px; border-bottom: 1px solid var(--rule-strong); }
@@ -539,6 +540,7 @@ summary { cursor: pointer; color: var(--white); font: 500 13.5px/2 var(--sans); 
   .metrics, .results { grid-template-columns: 1fr 1fr; }
   .sweep-row { grid-template-columns: 1fr auto 46px; gap: 4px 10px; }
   .sweep-row .track { grid-column: 1 / -1; grid-row: 2; }
+  .sweep-rows { min-height: 0; }
   .bars li { grid-template-columns: 1fr auto; gap: 4px 10px; }
   .bars i { grid-row: 2; grid-column: 1 / -1; width: 100%; }
   .kv > div, .sva li { grid-template-columns: minmax(0, 1fr); gap: 1px; }

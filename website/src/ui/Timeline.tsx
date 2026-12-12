@@ -36,9 +36,7 @@ export function Timeline({gaps = true}: {gaps?: boolean}) {
       const ins = p.inputPins ?? []
       const pins = [...ins.map(q => ~q), ...(oneWire ? [0] : p.pins.length ? p.pins : [0])] // ~q is input q
       const list = gaps ? gapsOf(s) : [], G = p.measure?.constraints ?? []
-      const laneH = pins.length > 1 ? 34 : 46
-      const H = 22 + 34 + pins.length * laneH + (list.length ? 40 : 0) + 6
-      if (c.style.height !== H + 'px') c.style.height = H + 'px'
+      const laneH = pins.length > 1 ? 34 : 46, H = 164 // the same for every program: three lanes, or one and its gaps
       if (!visible) return
       const now = performance.now()
       if (now - lastAria > 400) {

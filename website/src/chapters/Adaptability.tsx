@@ -15,27 +15,28 @@ const ABOUT: Record<string, {what: string; note?: string}> = {
 }
 
 export function Adaptability() {
-  const s = useSim(x => ({id: baseId(x.program.id), custom: x.program.kind === 'custom'}))
+  const s = useSim(x => ({id: baseId(x.program.id), custom: x.program.kind === 'custom', label: x.program.label, words: x.program.words.length}))
   const p = usePostfreeze()
   const active = postfreeze.some(x => x.id === s.id)
   const c = p.certificate!
   return <Chapter id="adaptability" n={5} title="New protocols, same chip" tall
     lede="The netlist was signed off on 20 November 2026. These five protocols were written afterwards. Switching between them changes nothing on the die except the 1,024 program-memory flip-flops, lit here as the words of the loaded image.">
     <ProgramChoice label="Post-freeze protocol" big/>
-    {!active && <p className="callout">The chip is running another program. <button className="link" onClick={() => sim.setProgram(p.id)}>Load {p.short}</button></p>}
+    <p className="callout status-line">{active ? <>Running on the chip now: {s.custom ? 'your parameters' : 'the certified image'}.</>
+      : <>The chip is running another program. <button className="link" onClick={() => sim.setProgram(p.id)}>Load {p.short}</button></>}</p>
     <div className="stack">
       <div className="panel">
-        <h3 className="panel-title">{p.label}<span>{p.words.length} of 64 words</span></h3>
-        <p className="small">{ABOUT[p.id].what}</p>
-        {ABOUT[p.id].note && <p className={p.id === 'dmx512_5ch' ? 'callout warn' : 'callout'}>{ABOUT[p.id].note}</p>}
+        <h3 className="panel-title">{active ? p.label : s.label}<span>{s.words} of 64 words</span></h3>
+        <p className="small">{active ? ABOUT[p.id].what : 'This program is not one of the five post-freeze protocols. The timeline and the firmware below belong to it.'}</p>
+        {active && ABOUT[p.id].note && <p className={p.id === 'dmx512_5ch' ? 'callout warn' : 'callout'}>{ABOUT[p.id].note}</p>}
         <Timeline/>
       </div>
       <div className="panel">
-        <h3 className="panel-title">Firmware<span>{active && s.custom ? 'your parameters' : 'certified image'}</span></h3>
+        <h3 className="panel-title">Firmware<span>{!active ? s.label : s.custom ? 'your parameters' : 'certified image'}</span></h3>
         <div className="prog-split"><Listing rows={9} label="Firmware listing"/><MemoryMap/></div>
       </div>
       <div className="panel">
-        <h3 className="panel-title">Required and achieved <span>{c.source}</span></h3>
+        <h3 className="panel-title">Required and achieved: {p.short}<span>{c.source}</span></h3>
         <table className="checks">
           <thead><tr><th>window</th><th>required, ns</th><th>achieved, ns</th><th>off target</th></tr></thead>
           <tbody>{c.checks.map((k, i) => <tr key={i}><td><code>{k.constraint}</code></td>

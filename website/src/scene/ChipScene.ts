@@ -172,6 +172,14 @@ export class ChipScene {
   private warmup = 2
   private trials = 4
   private before = 0
+  private textures: THREE.Texture[] = []
+  private bloom: UnrealBloomPass
+  private light = false
+  private slow = 0
+  private drawn = 0
+  private lastDraw = 0
+  private stale = true
+  private shown: unknown[] = []
   private focusGroup = 0
   private focusAmount = 0
   readonly anchors: Record<string, THREE.Vector3> = {}
@@ -184,6 +192,8 @@ export class ChipScene {
   constructor(private canvas: HTMLCanvasElement, phys: Physical, regs: Registers, private base: string) {
     this.renderer = new THREE.WebGLRenderer({canvas, antialias: false, alpha: true, powerPreference: 'high-performance'})
     this.renderer.setClearColor(0x000000, 0)
+    const gl = this.renderer.getContext(), id = gl.getExtension('WEBGL_debug_renderer_info')
+    this.light = /swiftshader|llvmpipe|softpipe|basic render/i.test(String(gl.getParameter(id ? id.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.scene.add(this.root)
     for (const [name, x] of phys.pins) this.pinPos.set(String(name), world(Number(x), DIE_H, 0.02))
@@ -198,17 +208,20 @@ export class ChipScene {
     this.buildPins()
     this.buildArcs()
 
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4}))
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: this.light ? 0 : 4}))
     this.composer.addPass(new RenderPass(this.scene, this.camera))
-    this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.55, 0.62))
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.55, 0.62)
+    this.composer.addPass(this.bloom)
+    if (this.light) { this.bloom.enabled = false; this.quality = 0.5 }
     this.composer.addPass(new OutputPass())
   }
 
   // ------------------------------------------------------------------ build
   private tex(file: string) {
-    const t = new THREE.TextureLoader().load(this.base + file)
+    const t = new THREE.TextureLoader().load(this.base + file, () => { this.stale = true })
     t.colorSpace = THREE.NoColorSpace
-    t.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy())
+    t.anisotropy = this.light ? 1 : Math.min(16, this.renderer.capabilities.getMaxAnisotropy())
+    this.textures.push(t)
     return t
   }
 
@@ -367,6 +380,7 @@ export class ChipScene {
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false)
     this.composer.setPixelRatio(dpr); this.composer.setSize(w, h)
     this.aspect = w / h
+    this.stale = true
   }
 
   private send(name: string) {
@@ -434,7 +448,16 @@ export class ChipScene {
     })
   }
 
+  /** True if the picture would differ from the one on screen.  Without idle motion it depends only on these values. */
+  private changed(s: Sim) {
+    const now = [s.program, s.t, s.rate, this.focus, this.still, ...Object.values(this.pose)]
+    const same = this.still && !this.stale && now.length === this.shown.length && now.every((v, i) => v === this.shown[i])
+    this.shown = now; this.stale = false
+    return !same
+  }
+
   frame(s: Sim, dt: number) {
+    if (!this.changed(s)) { this.lastDraw = 0; return }
     this.time += dt
     const P = this.pose, rad = Math.PI / 180
     // a slow, bounded drift keeps the light moving over the metal when nothing scrolls
@@ -479,7 +502,9 @@ export class ChipScene {
 
     this.sync(s, dt)
     this.composer.render()
-    this.adapt(dt)
+    const now = performance.now()
+    if (this.lastDraw) this.adapt((now - this.lastDraw) / 1000)
+    this.lastDraw = now
   }
 
   /**
@@ -487,7 +512,11 @@ export class ChipScene {
    * holds every page at 30).  So a lower resolution is tried, and kept only if frames get faster.
    */
   private adapt(dt: number) {
-    if (dt > 0.5) return
+    if (dt > 5) return // the tab was in the background
+    // no usable GPU: a few very long frames in a row are enough to know; the first ones compile shaders
+    this.slow = ++this.drawn > 3 && dt > 0.2 ? this.slow + 1 : 0
+    if (this.slow >= 3 && !this.light) { this.lighten(); return }
+    if (this.light) return
     this.samples.push(dt)
     this.sampled += dt
     if (this.samples.length < 20 || this.sampled < 1.5) return
@@ -502,6 +531,22 @@ export class ChipScene {
       if (this.quality === 1 && mid > 1 / 42) { this.before = mid; this.trials--; this.setQuality(0.6) }
       else if (this.quality < 1 && mid < 1 / 57) { this.before = mid; this.trials--; this.setQuality(1) }
     }
+  }
+  /** For software renderers: no bloom, no multisampling, plain texture filtering, half the resolution. */
+  private lighten() {
+    this.light = true
+    this.bloom.enabled = false
+    for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) { t.samples = 0; t.dispose() }
+    // set the filter on the uploaded textures: an update through three.js would upload every mask again
+    const gl = this.renderer.getContext(), ext = gl.getExtension('EXT_texture_filter_anisotropic')
+    for (const t of this.textures) {
+      t.anisotropy = 1
+      const id = (this.renderer.properties.get(t) as {__webglTexture?: WebGLTexture}).__webglTexture
+      if (!id || !ext) continue
+      this.renderer.state.bindTexture(gl.TEXTURE_2D, id)
+      gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 1)
+    }
+    this.setQuality(0.5)
   }
   private setQuality(q: number) {
     this.quality = q; this.warmup = 1

@@ -66,7 +66,7 @@ export function Listing({rows = 13, label = 'Program listing'}: {rows?: number; 
   useEffect(() => sim.onFrame(s => {
     box.current?.querySelector<HTMLElement>('li.on')?.style.setProperty('--p', stepProgress(s).toFixed(3))
   }), [])
-  return <div className="listing" ref={box} style={{height: Math.min(rows, words.length) * ROW}} tabIndex={0} role="region" aria-label={label}>
+  return <div className="listing" ref={box} style={{height: rows * ROW}} tabIndex={0} role="region" aria-label={label}>
     <ol>{words.map((w, a) => {
       const d = decode(w, a)
       return <li key={a} data-a={a} className={a === pc ? 'on' : ''} aria-current={a === pc ? 'step' : undefined}>
@@ -193,7 +193,7 @@ export function LiveWindows() {
       })
     })
   }, [p, G])
-  if (!G) return <p className="callout">{p.label} has no certificate. Choose one of the five post-freeze protocols to see its windows.</p>
+  if (!G) return <div className="sweep-rows"><p className="callout">{p.label} has no certificate. Choose one of the five post-freeze protocols to see its windows.</p></div>
   return <div className="sweep-rows" ref={box}>
     {G.map(q => {
       const X = (v: number) => Math.min(100, v / scaleOf(q) * 100)
