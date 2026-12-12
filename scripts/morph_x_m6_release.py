@@ -129,7 +129,7 @@ def check_sources(root: Path) -> list[dict]:
     else:
         check("valid_ihp_config_json", True)
     expected_config = {
-        "DESIGN_NAME": "tt_um_rattandeep_morph_v2",
+        "DESIGN_NAME": "tt_um_vlastimir_morph_v2",
         "CLOCK_PERIOD": 20,
         "CTS_SINK_CLUSTERING_SIZE": 4,
         "CTS_DISTANCE_BETWEEN_BUFFERS": 36,
