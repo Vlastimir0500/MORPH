@@ -1,32 +1,36 @@
 import {useEffect, useRef, useState} from 'react'
-import {sim} from '../sim/clock'
+import {sim, type Sim} from '../sim/clock'
 import {decode, hex, PHASES} from '../sim/engine'
-import {approach, poseAt, scrollPosition} from './choreography'
+import {captureWords} from '../sim/state'
+import {approach, poseNow} from './choreography'
+import {LAYER_NAMES, LAYER_ORDER} from './layers'
 import type {ChipScene} from './ChipScene'
 
 const base = import.meta.env.BASE_URL
-
-export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+export const reducedMotion = () => reduced.matches
 
 function webglAvailable() {
   try {
-    const c = document.createElement('canvas')
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return Boolean(gl)
   } catch { return false }
 }
 
-/** Shared capture words for the replay chapter (lights the real capture-buffer flip-flops). */
-export const stageBus: {capture: number[] | null; scene: ChipScene | null} = {capture: null, scene: null}
+/** The block of the chip the text is talking about; the scene lights its flip-flops. */
+let focus: string | null = null
+export const focusBlock = (name: string | null) => { focus = name }
 
-const LABELS: [string, string, (i: number) => string][] = [
-  ['prog_mem', 'Program memory', i => `word ${sim.trace.pc[i]} · ${hex(sim.program.words[sim.trace.pc[i]] ?? 0)}`],
-  ['ir', 'Instruction register', i => decode(sim.trace.ir[i]).asm],
-  ['pc', 'Program counter · FSM', i => `pc ${sim.trace.pc[i]} · ${PHASES[sim.trace.phase[i]]}`],
-  ['wait_count', 'Timing engine', i => `wait ${sim.trace.wait[i]}`],
-  ['shift_reg', 'Datapath', i => `shift 0x${hex(sim.trace.shift[i], 2)}`],
-  ['pin_sync_1', 'Input synchronizer · edge detect', i => `in ${(sim.trace.input[i] & 1)}`],
-  ['pin_out', 'GPIO output', i => `uio_out 0x${hex(sim.trace.out[i], 2)} · oe 0x${hex(sim.trace.oe[i], 2)}`],
-  ['trace_events', 'Capture buffer', () => stageBus.capture ? `${stageBus.capture.length} records` : 'idle'],
+const LABELS: [string, string, (s: Sim, i: number) => string][] = [
+  ['prog_mem', 'Program memory', (s, i) => `word ${s.trace.pc[i]} = ${hex(s.program.words[s.trace.pc[i]] ?? 0)}`],
+  ['ir', 'Instruction register', (s, i) => decode(s.trace.ir[i]).asm],
+  ['pc', 'Program counter · FSM', (s, i) => `pc ${s.trace.pc[i]} · ${PHASES[s.trace.phase[i]]}`],
+  ['wait_count', 'Timing engine', (s, i) => `wait ${s.trace.wait[i]}`],
+  ['shift_reg', 'Datapath', (s, i) => `shift 0x${hex(s.trace.shift[i], 2)}`],
+  ['pin_sync_1', 'Input synchronizers', (s, i) => `uio_in 0x${hex(s.trace.input[i], 2)}`],
+  ['pin_out', 'GPIO output', (s, i) => `uio_out 0x${hex(s.trace.out[i], 2)} · oe 0x${hex(s.trace.oe[i], 2)}`],
+  ['trace_events', 'Capture buffer', s => { const n = captureWords(s).length; return n ? `${n} of 8 records` : 'empty' }],
 ]
 
 export function Stage() {
@@ -36,91 +40,82 @@ export function Stage() {
 
   useEffect(() => {
     if (!webglAvailable()) { setMode('fallback'); return }
-    let scene: ChipScene | null = null
+    let scene: ChipScene | null = null, disposed = false
     let stop = () => {}
-    let disposed = false
+    const c = canvas.current!, over = overlay.current!
     ;(async () => {
       const [{ChipScene}, phys, regs] = await Promise.all([
         import('./ChipScene'), import('../data/physical.json'), import('../data/registers.json')])
-      if (disposed || !canvas.current) return
-      try {
-        scene = new ChipScene(canvas.current, phys.default as never, regs.default as never, base)
-      } catch { setMode('fallback'); return }
-      stageBus.scene = scene
-      setMode('webgl')
-      const narrow = () => window.innerWidth < 900
-      const fit = () => scene!.resize(canvas.current!.clientWidth, canvas.current!.clientHeight)
+      if (disposed) return
+      try { scene = new ChipScene(c, phys.default as never, regs.default as never, base) } catch { setMode('fallback'); return }
+      const S = scene
+      const fit = () => S.resize(c.clientWidth, c.clientHeight)
       fit()
-      const ro = new ResizeObserver(fit); ro.observe(canvas.current)
-      let target = poseAt(0, 0, narrow())
-      Object.assign(scene.pose, target)
-      const onScroll = () => { const {index, f} = scrollPosition(); target = poseAt(index, f, narrow()) }
-      window.addEventListener('scroll', onScroll, {passive: true})
-      window.addEventListener('resize', onScroll)
-      onScroll()
-      const rm = reducedMotion()
-      const labels = overlay.current ? [...overlay.current.querySelectorAll<HTMLElement>('[data-anchor]')] : []
-      const leaders = overlay.current ? [...overlay.current.querySelectorAll<SVGPathElement>('[data-leader]')] : []
-      const layerTags = overlay.current ? [...overlay.current.querySelectorAll<HTMLElement>('[data-layer]')] : []
-      let lastText = -1
+      const ro = new ResizeObserver(fit); ro.observe(c)
+      const lost = (e: Event) => { e.preventDefault(); stop(); setMode('fallback') }
+      c.addEventListener('webglcontextlost', lost)
+      let target = poseNow(), dirty = true
+      Object.assign(S.pose, target)
+      const mark = () => { dirty = true }
+      const layout = new ResizeObserver(mark); layout.observe(document.body)
+      window.addEventListener('scroll', mark, {passive: true}); window.addEventListener('resize', mark)
+      const labels = [...over.querySelectorAll<HTMLElement>('[data-anchor]')], values = labels.map(l => l.querySelector('em')!)
+      const leaders = [...over.querySelectorAll<SVGPathElement>('[data-leader]')]
+      const tags = [...over.querySelectorAll<HTMLElement>('[data-layer]')]
+      let shown = true
       const off = sim.onFrame((s, dt) => {
-        approach(scene!.pose, rm ? {...target, spin: 0} : target, rm ? 1 : dt, rm ? 1e6 : 4.2)
-        if (rm) scene!.pose.spin = 0
-        scene!.capture = stageBus.capture
-        const visible = scene!.pose.opacity > 0.01
-        canvas.current!.style.opacity = visible ? '1' : '0'
-        scene!.visible = visible
-        if (!visible) { if (overlay.current) overlay.current.style.opacity = '0'; return }
-        scene!.frame(s, dt)
-        const w = canvas.current!.clientWidth, h = canvas.current!.clientHeight
-        const P = scene!.pose
-        if (overlay.current) overlay.current.style.opacity = String(P.opacity)
-        const updateText = s.index !== lastText
-        lastText = s.index
-        // Callouts: the control registers sit within about 2 x 1 mm of each other, so the
-        // labels go in a column beside the logic with leader lines to the real flip-flops.
-        const pts = LABELS.map(([key]) => { const a = scene!.anchors[key]; return a ? scene!.project(a, w, h) : null })
-        const show = P.labels >= 0.02
-        const order = pts.map((p, k) => [k, p ? p.y : 0] as [number, number]).sort((a, b) => a[1] - b[1])
-        const valid = pts.filter(Boolean) as {x: number; y: number}[]
-        const colX = Math.min(w - 260, Math.max(...valid.map(p => p.x), 0) + 56)
-        const gap = 44, top0 = Math.max(70, Math.min(h - 120 - gap * order.length,
-          valid.reduce((s, p) => s + p.y, 0) / Math.max(1, valid.length) - gap * order.length / 2))
+        const still = reducedMotion()
+        if (dirty) { target = poseNow(); dirty = false }
+        approach(S.pose, target, still ? 1 : 1 - Math.exp(-dt * 5))
+        S.still = still; S.focus = focus
+        const P = S.pose, visible = P.opacity > 0.012
+        if (visible !== shown) { shown = visible; c.style.visibility = over.style.visibility = visible ? 'visible' : 'hidden' }
+        if (!visible) return
+        S.frame(s, dt)
+        const w = c.clientWidth, h = c.clientHeight
+
+        // Callouts: the control registers lie within a fraction of a millimetre of each other, so their
+        // labels stand in a column beside the logic, with leader lines to the flip-flops.
+        const a = P.labels > 0.5 ? (P.labels - 0.5) * 2 : 0
+        const colX = w - 232, gap = 46
+        const pts = LABELS.map(([key]) => S.project(S.anchors[key], w, h))
+        const order = pts.map((p, k) => [k, p.y]).sort((p, q) => p[1] - q[1])
+        const top0 = Math.max(84, Math.min(h - 190 - gap * order.length, pts.reduce((n, p) => n + p.y, 0) / pts.length - gap * order.length / 2))
         order.forEach(([k], slot) => {
           const el = labels[k], line = leaders[k], p = pts[k]
-          if (!el || !line) return
-          if (!p || !show || p.behind) { el.style.opacity = '0'; line.setAttribute('opacity', '0'); return }
+          el.style.opacity = String(a); line.setAttribute('opacity', String(a * 0.75))
+          if (!a) return
           const ly = top0 + slot * gap
-          el.style.transform = `translate(${colX.toFixed(1)}px, ${(ly - 8).toFixed(1)}px)`
-          el.style.opacity = String(P.labels)
-          line.setAttribute('d', `M${p.x.toFixed(1)},${p.y.toFixed(1)} L${(colX - 18).toFixed(1)},${ly.toFixed(1)} L${(colX - 4).toFixed(1)},${ly.toFixed(1)}`)
-          line.setAttribute('opacity', String(P.labels * 0.7))
-          if (updateText) el.querySelector('em')!.textContent = LABELS[k][2](s.index)
+          el.style.transform = `translate(${colX}px, ${ly.toFixed(1)}px)`
+          line.setAttribute('d', `M${p.x.toFixed(1)},${p.y.toFixed(1)} L${colX - 26},${(ly + 19).toFixed(1)} L${colX},${(ly + 19).toFixed(1)}`)
+          const text = LABELS[k][2](s, s.index)
+          if (values[k].textContent !== text) values[k].textContent = text
         })
-        layerTags.forEach((el, k) => {
-          const a = scene!.layerAnchors[k]
-          if (!a || P.layerLabels < 0.02) { el.style.opacity = '0'; return }
-          const p = scene!.project(a, w, h)
-          el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`
-          el.style.opacity = String(P.layerLabels * P.opacity)
+        tags.forEach((el, k) => {
+          const o = P.layers * P.opacity
+          el.style.opacity = String(o)
+          if (o < 0.02) return
+          const p = S.project(S.layerAnchors[k], w, h)
+          el.style.transform = `translate(${p.x.toFixed(1)}px, ${(p.y - 8).toFixed(1)}px)`
         })
       })
-      stop = () => { off(); ro.disconnect(); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+      stop = () => {
+        off(); ro.disconnect(); layout.disconnect(); c.removeEventListener('webglcontextlost', lost)
+        window.removeEventListener('scroll', mark); window.removeEventListener('resize', mark)
+      }
+      setMode('webgl')
     })()
-    return () => { disposed = true; stop(); scene?.dispose(); stageBus.scene = null }
+    return () => { disposed = true; stop(); scene?.dispose() }
   }, [])
 
-  return <div className="stage" aria-hidden={mode !== 'fallback'}>
-    {mode !== 'fallback' && <canvas ref={canvas} className="stage-canvas"/>}
-    {mode === 'fallback' && <img className="stage-fallback" src={base + 'fallback/morph-hero.webp'}
-      alt="Pre-rendered isometric view of the MORPH layout: real Metal2 to Metal4 masks and placed cells from the signed-off GDS, in false colour"/>}
-    <div className="stage-overlay" ref={overlay}>
-      <svg className="leaders">{LABELS.map(([key]) => <g key={key}><path data-leader={key} opacity="0"/></g>)}</svg>
-      {LABELS.map(([key, title]) => <div className="anchor-label" data-anchor={key} key={key}>
-        <span className="anchor-dot"/><b>{title}</b><em/>
-      </div>)}
-      {['N-well', 'Active', 'Gate poly', 'Contact', 'Metal1', 'Via1', 'Metal2', 'Via2', 'Metal3', 'Via3', 'Metal4'].map(n =>
-        <div className="layer-label" data-layer={n} key={n}><span/>{n}</div>)}
-    </div>
+  return <div className={'stage ' + mode} data-mode={mode} aria-hidden={mode !== 'fallback'}>
+    {mode === 'fallback' ? <img className="stage-fallback" src={base + 'fallback/morph-hero.webp'}
+      alt="Pre-rendered isometric view of the MORPH layout: Metal2 to Metal4 masks and placed cells from the signed-off GDS, in false colour"/> : <>
+      <canvas ref={canvas} className="stage-canvas"/>
+      <div className="stage-overlay" ref={overlay}>
+        <svg className="leaders">{LABELS.map(([key]) => <path key={key} data-leader={key} opacity="0"/>)}</svg>
+        {LABELS.map(([key, title]) => <div className="anchor-label" data-anchor={key} key={key}><b>{title}</b><em/></div>)}
+        {LAYER_ORDER.map(n => <div className="layer-label" data-layer={n} key={n}><span/>{LAYER_NAMES[n]}</div>)}
+      </div></>}
   </div>
 }

@@ -1,8 +1,9 @@
-export interface V3 {x: number; y: number; z: number}
+/** Camera and scene state, every field a number so that all of it can be interpolated. */
 export interface Pose {
-  cam: V3; target: V3; fov: number
-  explode: number; spin: number; yaw: number; opacity: number; labels: number; layerLabels: number
-  activity: number; screenX: number
+  tx: number; ty: number; tz: number   // look-at point
+  dist: number; az: number; el: number // orbit around it, degrees
+  fov: number; sx: number; sy: number  // field of view; shift of the image, fraction of the viewport
+  explode: number; opacity: number; labels: number; layers: number; activity: number; focus: number
 }
 
 export const CHAPTERS = [
@@ -18,72 +19,93 @@ export const CHAPTERS = [
   ['benchmarks', 'Benchmarks'],
   ['research', 'Research case'],
 ] as const
-export type ChapterId = (typeof CHAPTERS)[number][0]
 
-const v = (x: number, y: number, z: number): V3 => ({x, y, z})
-const add = (a: V3, b: V3): V3 => v(a.x + b.x, a.y + b.y, a.z + b.z)
-const mix = (a: V3, b: V3, t: number): V3 => v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t)
-const LOGIC = v(-5.82, 0, -0.9)
+const base: Pose = {tx: 0, ty: 0, tz: 0, dist: 30, az: 0, el: 35, fov: 30, sx: 0, sy: 0,
+  explode: 0, opacity: 1, labels: 0, layers: 0, activity: 1, focus: 0}
+const LOGIC = {tx: -5.82, tz: -0.9}
+const CONTROL = {tx: -7.2, tz: -2.6} // sequencer, timing engine, datapath and GPIO registers sit here
+const P = (p: Partial<Pose>): Pose => ({...base, ...p})
 
-type P = Pose
-const base = {fov: 34, explode: 0, spin: 0, yaw: 0, opacity: 1, labels: 0, layerLabels: 0, activity: 1, screenX: 0}
+/** [element id, progress through it, pose]; the camera passes through every key without stopping. */
+const KEYS: [string, number, Pose][] = [
+  ['hero', 0.35, P({tx: 0.2, tz: 0.3, dist: 45, az: -30, el: 33, fov: 27, sx: 0.235})],
+  ['hero', 0.95, P({tx: -2.2, tz: 0, dist: 34, az: -14, el: 28, fov: 28, sx: 0.24})],
+  ['inside-layers', 0.2, P({...LOGIC, ty: 1.2, dist: 19, az: 14, el: 24, fov: 30, sx: 0.2, explode: 0.35, layers: 0.2, activity: 0.5})],
+  ['inside-layers', 0.55, P({...LOGIC, ty: 2.6, dist: 24.5, az: 34, el: 19, fov: 30, sx: 0.17, explode: 1, layers: 1, activity: 0.5})],
+  ['inside-layers', 0.9, P({...LOGIC, ty: 2.6, dist: 24, az: 52, el: 23, fov: 30, sx: 0.17, explode: 1, layers: 1, activity: 0.5})],
+  ['inside-blocks', 0.14, P({...LOGIC, dist: 15, az: 24, el: 56, fov: 30, sx: 0.21, focus: 1, activity: 0.5})],
+  ['inside-blocks', 0.95, P({...LOGIC, dist: 13.5, az: -14, el: 50, fov: 30, sx: 0.21, focus: 1, activity: 0.5})],
+  ['execution', 0.12, P({...CONTROL, dist: 8.4, az: -12, el: 48, fov: 34, sx: 0.17, labels: 1})],
+  ['execution', 0.9, P({...CONTROL, dist: 7.6, az: 20, el: 40, fov: 34, sx: 0.17, labels: 1})],
+  ['mathematics', 0.1, P({...LOGIC, dist: 12, az: 30, el: 46, opacity: 0.12, activity: 0.6})],
+  ['analyzer', 0.9, P({...LOGIC, dist: 15, az: 4, el: 40, opacity: 0.12, activity: 0.6})],
+  ['adaptability', 0.1, P({tx: -5.6, tz: -1.1, dist: 12.4, az: -24, el: 46, fov: 34, sx: 0.23, labels: 0.2})],
+  ['adaptability', 0.9, P({tx: -5.7, tz: -1.3, dist: 11, az: 10, el: 38, fov: 34, sx: 0.23, labels: 0.2})],
+  ['replay', 0.12, P({tx: -5.6, tz: -2.4, dist: 8.6, az: 26, el: 46, fov: 34, sx: 0.22, labels: 1})],
+  ['replay', 0.9, P({tx: -5.9, tz: -2.2, dist: 8, az: 2, el: 40, fov: 34, sx: 0.22, labels: 1})],
+  ['verification', 0.12, P({...LOGIC, dist: 12, az: -10, el: 40, opacity: 0})],
+  ['verification', 0.98, P({dist: 46, az: -22, el: 48, fov: 28, opacity: 0})],
+  ['physical-flight', 0.28, P({dist: 37, az: -9, el: 72, fov: 28, sy: 0.05})],
+  ['physical-flight', 0.62, P({tx: -4.4, tz: -0.8, dist: 18, az: 0, el: 84, fov: 28, activity: 0.8})],
+  ['physical-flight', 0.95, P({...CONTROL, dist: 6, az: 5, el: 80, fov: 28, opacity: 0.9, activity: 0.8})],
+  ['physical-explorer', 0.2, P({...CONTROL, dist: 4, az: 5, el: 84, fov: 28, opacity: 0})],
+  ['research', 0.94, P({dist: 52, az: 34, el: 18, fov: 27, opacity: 0})],
+  ['finale', 0.5, P({tz: 0.4, dist: 41, az: 24, el: 27, fov: 27, sy: -0.03})],
+  ['finale', 1, P({tz: 0.4, dist: 38, az: 14, el: 30, fov: 27, sy: -0.03})],
+]
 
-export const POSES: Record<ChapterId, P> = {
-  hero: {...base, cam: v(8, 21, 29), target: v(-0.4, -2.4, 0.8), fov: 27, spin: 1, yaw: -0.5, screenX: 0.2},
-  inside: {...base, cam: v(5.5, 11, 18), target: add(LOGIC, v(0.12, 2.4, 0)), fov: 32, explode: 1, yaw: 0.22, layerLabels: 1, screenX: 0.14, activity: 0.6},
-  execution: {...base, cam: v(-4.6, 9.0, 3.4), target: v(-6.8, 0, -2.0), fov: 38, labels: 1, screenX: 0.16},
-  mathematics: {...base, cam: v(-1.5, 11, 9), target: LOGIC, fov: 40, opacity: 0.16, activity: 0.5, screenX: 0},
-  analyzer: {...base, cam: v(2, 12, 10), target: v(-2, 0, 0), fov: 40, opacity: 0.1, activity: 0.4, screenX: 0},
-  adaptability: {...base, cam: v(-2.6, 6.2, 5.4), target: add(LOGIC, v(0.4, 0, -0.2)), fov: 40, labels: 1, screenX: 0.26},
-  replay: {...base, cam: v(-1.4, 5.6, 5.6), target: add(LOGIC, v(1.0, 0, 0.6)), fov: 40, labels: 1, screenX: 0.27, opacity: 0.9},
-  verification: {...base, cam: v(0, 14, 12), target: v(0, 0, 0), fov: 40, opacity: 0},
-  physical: {...base, cam: v(0, 14, 12), target: v(0, 0, 0), fov: 40, opacity: 0},
-  benchmarks: {...base, cam: v(0, 14, 12), target: v(0, 0, 0), fov: 40, opacity: 0},
-  research: {...base, cam: v(0, 14, 12), target: v(0, 0, 0), fov: 40, opacity: 0},
+const FIELDS = Object.keys(base) as (keyof Pose)[]
+
+/** Poses are composed for a 1.6 : 1 window.  Narrower ones need more distance; phones a centred image. */
+export function fitPose(p: Pose, aspect: number, narrow: boolean): Pose {
+  const q = {...p, dist: p.dist * Math.max(1, 1.6 / aspect) ** (narrow ? 0.72 : 1)}
+  if (narrow) { q.dist = Math.min(q.dist, 92); q.sx = 0; q.sy = p.sx > 0 ? -0.2 : p.sy; q.labels = 0 }
+  return q
 }
 
-/** Mobile: chip centred behind the text, a little further away. */
-export function adaptForViewport(p: P, narrow: boolean): P {
-  if (!narrow) return p
-  return {...p, cam: mix(p.target, p.cam, 1.35), screenX: 0, fov: p.fov + 6}
-}
-
-const ease = (x: number) => x * x * (3 - 2 * x)
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-
-export function blend(a: P, b: P, t: number): P {
-  return {
-    cam: mix(a.cam, b.cam, t), target: mix(a.target, b.target, t), fov: lerp(a.fov, b.fov, t),
-    explode: lerp(a.explode, b.explode, t), spin: lerp(a.spin, b.spin, t), yaw: lerp(a.yaw, b.yaw, t),
-    opacity: lerp(a.opacity, b.opacity, t), labels: lerp(a.labels, b.labels, t), layerLabels: lerp(a.layerLabels, b.layerLabels, t),
-    activity: lerp(a.activity, b.activity, t), screenX: lerp(a.screenX, b.screenX, t),
+/** Monotone cubic (Fritsch–Carlson) through the keys: continuous velocity and no overshoot. */
+export function interpolate(ys: number[], poses: Pose[], y: number): Pose {
+  const n = ys.length
+  if (y <= ys[0]) return poses[0]
+  if (y >= ys[n - 1]) return poses[n - 1]
+  let i = 0
+  while (ys[i + 1] < y) i++
+  const h = ys[i + 1] - ys[i], u = (y - ys[i]) / h
+  const out = {} as Pose
+  for (const f of FIELDS) {
+    const slope = (k: number) => (poses[k + 1][f] - poses[k][f]) / Math.max(1e-6, ys[k + 1] - ys[k])
+    const tangent = (k: number) => {
+      if (k === 0 || k === n - 1) return 0
+      const a = slope(k - 1), b = slope(k)
+      return a * b <= 0 ? 0 : 2 * a * b / (a + b) // harmonic mean
+    }
+    const a = poses[i][f], b = poses[i + 1][f], u2 = u * u, u3 = u2 * u
+    out[f] = a * (2 * u3 - 3 * u2 + 1) + b * (3 * u2 - 2 * u3) + h * (tangent(i) * (u3 - 2 * u2 + u) + tangent(i + 1) * (u3 - u2))
   }
+  return out
 }
 
-/** Current chapter and progress inside it, from the viewport centre. */
-export function scrollPosition(): {index: number; f: number} {
-  const mid = window.innerHeight * 0.5
-  let index = 0, f = 0
-  CHAPTERS.forEach(([id], i) => {
-    const el = document.getElementById(id)
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    if (r.top <= mid) { index = i; f = Math.min(1, Math.max(0, (mid - r.top) / Math.max(1, r.height))) }
-  })
-  return {index, f}
+/** Pose for the current scroll position, measured at the middle of the viewport. */
+export function poseNow(): Pose {
+  const w = window.innerWidth, h = window.innerHeight, mid = h / 2
+  const rects = new Map<string, DOMRect>()
+  const ys: number[] = [], poses: Pose[] = []
+  for (const [id, f, p] of KEYS) {
+    let r = rects.get(id)
+    if (!r) { const el = document.getElementById(id); if (!el) continue; r = el.getBoundingClientRect(); rects.set(id, r) }
+    const y = r.top + r.height * f
+    ys.push(ys.length ? Math.max(ys[ys.length - 1] + 1, y) : y)
+    poses.push(fitPose(p, w / h, w < 900))
+  }
+  if (!ys.length) return fitPose(KEYS[0][2], w / h, w < 900)
+  // the last key must be reachable: the page cannot scroll its end to the middle of the viewport
+  const bottom = document.documentElement.scrollHeight - window.scrollY - h / 2
+  if (ys.length > 1) ys[ys.length - 1] = Math.max(ys[ys.length - 2] + 1, Math.min(ys[ys.length - 1], bottom))
+  return interpolate(ys, poses, mid)
 }
 
-/** Pose for a scroll position: hold the chapter pose, move to the next in the last 40 %. */
-export function poseAt(index: number, f: number, narrow: boolean): P {
-  const a = adaptForViewport(POSES[CHAPTERS[index][0]], narrow)
-  const next = CHAPTERS[Math.min(CHAPTERS.length - 1, index + 1)][0]
-  const b = adaptForViewport(POSES[next], narrow)
-  return blend(a, b, ease(Math.min(1, Math.max(0, (f - 0.6) / 0.4))))
+/** Move a fraction k of the way to the target. */
+export function approach(cur: Pose, target: Pose, k: number) {
+  for (const f of FIELDS) cur[f] += (target[f] - cur[f]) * k
 }
-
-/** Exponential approach, frame-rate independent. */
-export function approach(cur: Pose, target: P, dt: number, rate = 4.5) {
-  const k = 1 - Math.exp(-dt * rate)
-  const r = blend(cur, target, k)
-  Object.assign(cur, r)
-}
+export const initialPose = (): Pose => ({...KEYS[0][2]})

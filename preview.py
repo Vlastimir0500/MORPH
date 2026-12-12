@@ -9,7 +9,7 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent / "website" / "dist"
 
 
-class AtlasHandler(SimpleHTTPRequestHandler):
+class SiteHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/":
@@ -35,9 +35,9 @@ class AtlasHandler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     if not (ROOT / "index.html").is_file():
         sys.exit("Build website/dist with npm run build from website/ first.")
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(AtlasHandler, directory=str(ROOT))) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(SiteHandler, directory=str(ROOT))) as server:
         url = f"http://127.0.0.1:{server.server_port}/MORPH/"
-        print(f"MORPH Engineering Atlas\n{url}\nPress Ctrl+C to close the preview.", flush=True)
+        print(f"MORPH website\n{url}\nPress Ctrl+C to close the preview.", flush=True)
         webbrowser.open(url)
         try:
             server.serve_forever()

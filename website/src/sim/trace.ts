@@ -10,7 +10,7 @@ export interface Trace {
   length: number
   phase: Uint8Array; pc: Uint8Array; ir: Uint16Array; out: Uint8Array; oe: Uint8Array
   wait: Uint8Array; shift: Uint8Array; sample: Uint8Array; fault: Uint8Array; input: Uint8Array
-  loopRemaining: Uint8Array
+  loopRemaining: Uint8Array; loopActive: Uint8Array; loopPC: Uint8Array; loopTarget: Uint8Array
   /** cycles at which state = EXEC (the X_i of T1), and per cycle the number of completed steps */
   execCycles: Int32Array; stepsDone: Int32Array
   /** output changes: [index, oe, out] */
@@ -24,7 +24,8 @@ export function runTrace(words: number[], inputs: number[][], maxCycles: number,
     length: 0, phase: new Uint8Array(cap), pc: new Uint8Array(cap), ir: new Uint16Array(cap),
     out: new Uint8Array(cap), oe: new Uint8Array(cap), wait: new Uint8Array(cap), shift: new Uint8Array(cap),
     sample: new Uint8Array(cap), fault: new Uint8Array(cap), input: new Uint8Array(cap),
-    loopRemaining: new Uint8Array(cap), execCycles: new Int32Array(0), stepsDone: new Int32Array(cap),
+    loopRemaining: new Uint8Array(cap), loopActive: new Uint8Array(cap), loopPC: new Uint8Array(cap),
+    loopTarget: new Uint8Array(cap), execCycles: new Int32Array(0), stepsDone: new Int32Array(cap),
     events: [], haltIndex: -1,
   }
   let s: Registers = reset()
@@ -37,6 +38,7 @@ export function runTrace(words: number[], inputs: number[][], maxCycles: number,
     t.phase[i] = s.phase; t.pc[i] = s.pc; t.ir[i] = s.ir; t.out[i] = s.out; t.oe[i] = s.oe
     t.wait[i] = s.wait; t.shift[i] = s.shift; t.sample[i] = s.sample; t.fault[i] = +s.fault
     t.input[i] = pin; t.loopRemaining[i] = s.remaining
+    t.loopActive[i] = +s.loop; t.loopPC[i] = s.loopPC; t.loopTarget[i] = s.target
     if (s.phase === 1) exec.push(i + 1)
     t.stepsDone[i] = exec.length
     if (s.oe !== prevOe || s.out !== prevOut) { t.events.push([i, s.oe, s.out]); prevOe = s.oe; prevOut = s.out }

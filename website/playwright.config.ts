@@ -16,9 +16,10 @@ export default defineConfig({
   reporter: 'list',
   use: {
     browserName: 'chromium',
+    actionTimeout: 20_000,
     baseURL: origin + '/MORPH/',
     viewport: {width: 1440, height: 900},
-    reducedMotion: 'reduce',
+    contextOptions: {reducedMotion: 'reduce'},
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: {executablePath, args: ['--enable-unsafe-swiftshader']},

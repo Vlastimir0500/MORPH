@@ -9,7 +9,7 @@ const COMPARE: [string, string[]][] = [
   ['Delay synthesis from ns windows', ['yes, certified', 'not found*', 'not found*', 'not found*', 'not found*', 'not found*']],
   ['Timing model proved on RTL', ['T1–T5, k-induction', 'not found*', 'not found*', 'not found*', 'not found*', 'not found*']],
   ['Data path', ['payload in image', 'FIFOs, DMA, side-set', '32-bit RISC', 'shifters + timers', 'multicore', 'RISC-V']],
-  ['Available as silicon', ['no — not fabricated', 'yes', 'yes', 'yes', 'yes', 'research processor']],
+  ['Available as silicon', ['no, not fabricated', 'yes', 'yes', 'yes', 'yes', 'research processor']],
 ]
 const SYSTEMS: [string, string][] = [
   ['MORPH', ''], ['RP2040 PIO', 'https://docs.micropython.org/en/latest/rp2/tutorial/pio.html'],
@@ -21,9 +21,9 @@ const SYSTEMS: [string, string][] = [
 
 export function Research() {
   return <Chapter id="research" n={10} title="The case for fabrication" wide
-    lede="The chip was frozen first. Everything after that is software — and that software still produces protocols whose timing is proved, from datasheet numbers, on the exact netlist that would be fabricated. Where it cannot, it says why.">
+    lede="The netlist was frozen first. Everything after that is software, and that software still turns datasheet numbers into protocols with certified timing, checked on that netlist. Where it cannot, it says why.">
     <div className="contrib">
-      {[['Exact timing on every path', 'Each pin event gets an exact affine time over the delay parameters and symbolic edge latencies — not an interval and not a simulation sample.'],
+      {[['Exact timing on every path', 'Each pin event gets an exact affine time over the delay parameters and symbolic edge latencies, not an interval or a simulation sample.'],
         ['Delays synthesized from nanoseconds', 'Datasheet windows go in; optimal WAIT constants and a two-sided certificate come out. Feasible results are re-executed; infeasible ones carry a minimal core checked by enumeration.'],
         ['A cost model proved on the signed-off RTL', 'T1–T5 by unbounded k-induction, with covers that show the theorems are not vacuous and false variants that are refuted.'],
         ['Evidence after the freeze', 'Five protocols designed after signoff, identical on the RTL and on the signed-off netlist for every compared cycle.'],
@@ -35,8 +35,8 @@ export function Research() {
 
     <div className="panel compare-wrap">
       <h3 className="panel-title">A fair comparison <span>published features, nothing measured</span></h3>
-      <div className="table-scroll"><table className="compare">
-        <thead><tr><th/>{SYSTEMS.map(([n, u]) => <th key={n} className={n === 'MORPH' ? 'me' : ''}>{u ? <a href={u}>{n}</a> : n}</th>)}</tr></thead>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Feature comparison"><table className="compare">
+        <thead><tr><th><span className="sr-only">feature</span></th>{SYSTEMS.map(([n, u]) => <th key={n} className={n === 'MORPH' ? 'me' : ''}>{u ? <a href={u}>{n}</a> : n}</th>)}</tr></thead>
         <tbody>{COMPARE.map(([k, vals]) => <tr key={k}><th>{k}</th>{vals.map((v, i) => <td key={i} className={(i === 0 ? 'me ' : '') + (v.startsWith('not found') || v.startsWith('n/a') ? 'dim' : '')}>{v}</td>)}</tr>)}</tbody>
       </table></div>
       <p className="fine">* not found in the cited documentation. The other engines are far more capable I/O processors, and they exist as silicon. FlexPRET: Zimmer, Broman, Shaver, Lee, RTAS 2014.
@@ -57,7 +57,7 @@ export function Research() {
       </div>
       <div className="panel">
         <h3 className="panel-title">Reproduce</h3>
-        <pre className="source">{`git clone ${REPO}.git && cd MORPH
+        <pre className="source" tabIndex={0} role="region" aria-label="Commands to reproduce the results">{`git clone ${REPO}.git && cd MORPH
 git checkout competition/morph-x-final
 python3 scripts/morph_demo.py
 python3 -m pytest -q sim                # 1,409 tests
@@ -82,16 +82,21 @@ bash scripts/run_postfreeze_hw.sh gl    # ... on the signed-off netlist`}</pre>
 }
 
 export function Footer() {
-  return <footer className="foot">
-    <div>
-      <p className="wordmark small">MORPH</p>
-      <p>Apache License 2.0 · <a href={REPO}>github.com/Vlastimir0500/MORPH</a></p>
+  return <footer id="finale" className="finale">
+    <div className="finale-copy">
+      <p className="finale-line">The layout is fixed. The protocols are not.</p>
+      <div className="row-buttons">
+        <a className="btn" href={REPO}>Repository</a>
+        <a className="btn ghost" href={blob('COMPETITION_SUBMISSION.md')}>Read the write-up</a>
+        <a className="btn ghost" href="#hero">Back to the top</a>
+      </div>
     </div>
-    <div>
-      <p>Data on this page: commit <a href={`${REPO}/commit/${meta.commit}`}><code>{meta.commit.slice(0, 7)}</code></a> of <code>{meta.branch}</code>;
-        layout from signoff run 44727701671 (commit 1290ce4). MORPH has not been fabricated.</p>
-      <p><a href={blob('docs/AI_ASSISTANCE_DISCLOSURE.md')}>AI assistance disclosure</a> · <a href={blob('THIRD_PARTY_NOTICES.md')}>Third-party notices</a> ·
-        <a href={`${REPO}/tree/website-m6-atlas-f964df8`}> previous site (M6 atlas)</a></p>
+    <div className="foot">
+      <p><b>MORPH</b> by Vlastimir · Apache License 2.0 · <a href={REPO}>github.com/Vlastimir0500/MORPH</a></p>
+      <p>Data: commit <a href={`${REPO}/commit/${meta.commit}`}><code>{meta.commit.slice(0, 7)}</code></a> of <code>{meta.branch}</code>;
+        layout from signoff run 44727701671, commit 1290ce4. MORPH has not been fabricated.</p>
+      <p><a href={blob('COMPETITION_SUBMISSION.md') + '#ai-assistance'}>AI assistance</a> · <a href={import.meta.env.BASE_URL + 'third-party-licenses.txt'}>Third-party licences</a> ·
+        <a href={`${REPO}/tree/website-m6-atlas-f964df8`}> Previous version of this site</a></p>
     </div>
   </footer>
 }

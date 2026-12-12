@@ -1,183 +1,357 @@
-import {expect, test, type Page} from '@playwright/test'
+import {expect, test as base, type Page} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import {mkdir, readFile} from 'node:fs/promises'
-import {createHash} from 'node:crypto'
-import {join} from 'node:path'
-import {chapters} from '../src/reference/chapters'
-import film from '../src/cinema/script.json' with {type:'json'}
-import timings from '../src/cinema/timings.json' with {type:'json'}
 
-const viewports = [
-  {width: 1440, height: 900}, {width: 1280, height: 720}, {width: 390, height: 844},
-]
-const views = [
-  ['', /temporal.*protocol engine/i], ['lab', 'Protocol laboratory'], ['isa', 'Instruction decoder'],
-  ['replay', 'Capture and replay'], ['architecture', 'Inside the fabric.'], ['layout', 'The routed layout.'],
-] as const
+const CHAPTERS = ['hero', 'inside', 'execution', 'mathematics', 'analyzer', 'adaptability', 'replay', 'verification', 'physical', 'benchmarks', 'research', 'finale']
 
-async function visit(page: Page, slug: string, name: string | RegExp) {
-  await page.goto('./#/' + slug)
-  await expect(page.getByRole('heading', {level: 1, name})).toBeVisible()
+/** Every test fails on a page error, a console error or warning from the page, or a missing file. */
+const test = base.extend<{problems: string[]}>({
+  problems: [async ({page}, use) => {
+    const problems: string[] = []
+    page.on('pageerror', e => problems.push('page error: ' + e.message))
+    page.on('console', m => {
+      // Chrome itself reports slow read-backs on software renderers; that is not the page's doing
+      if (['error', 'warning'].includes(m.type()) && !/GPU stall due to ReadPixels|GroupMarkerNotSet|software WebGL/i.test(m.text())) problems.push(`${m.type()}: ${m.text()}`)
+    })
+    page.on('response', r => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`) })
+    await use(problems)
+    expect(problems).toEqual([])
+  }, {auto: true}],
+})
+
+async function open(page: Page, mode: 'webgl' | 'fallback' = 'webgl') {
+  await page.goto('./')
+  await expect(page.locator('.stage')).toHaveAttribute('data-mode', mode, {timeout: 60_000})
   await page.evaluate(() => document.fonts.ready)
 }
+/** Bring a point of an element to the middle of the window; at = 0 is its top, 1 its bottom. */
+async function go(page: Page, id: string, at = 0) {
+  await page.evaluate(([id, at]) => {
+    const r = document.getElementById(id as string)!.getBoundingClientRect()
+    window.scrollTo({top: scrollY + r.top + r.height * (at as number) - (at ? innerHeight / 2 : 0), behavior: 'instant'})
+  }, [id, at])
+}
+const dock = (page: Page) => page.getByRole('complementary', {name: 'Simulation controls'})
+const cycle = async (page: Page) => Number((await page.getByTestId('cycle').innerText()).replaceAll(',', ''))
+const choose = (page: Page, id: string) => dock(page).getByLabel('Program', {exact: true}).selectOption(id)
 
-for (const viewport of viewports) {
-  test(`Every view renders without missing assets or horizontal overflow at ${viewport.width}px`, async ({page}) => {
-    test.setTimeout(240_000)
-    await page.setViewportSize(viewport)
-    const errors: string[] = []
-    page.on('pageerror', e => errors.push(e.message))
-    page.on('response', response => {
-      if (response.status() >= 400 && response.url().includes('/MORPH/')) errors.push(response.status() + ' ' + response.url())
-    })
-    const routes: Array<readonly [string, string | RegExp]> = [
-      ...views, ...chapters.map(c => ['docs/' + c.slug, c.title] as const),
-      ...film.map(c => ['cinema/' + c.slug, c.heading] as const),
-    ]
-    const pictures = process.env.MORPH_QA_SCREENSHOTS
-    if (pictures) await mkdir(pictures, {recursive: true})
-    for (const [slug, title] of routes) {
-      await test.step(slug || 'overview', async () => {
-        await visit(page, slug, title)
-        if (slug === '') await expect(page.locator('.chip-cover')).toHaveJSProperty('complete', true)
-        if (slug === 'layout') await expect(page.getByRole('button', {name:'Zoom in'})).toBeVisible()
-        if (slug === 'architecture') await expect(page.getByLabel('Component', {exact: true})).toBeVisible()
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
-        const missing = await page.locator('main img').evaluateAll(imgs => imgs.filter(el => {
-          const img = el as HTMLImageElement
-          return img.complete && img.naturalWidth === 0
-        }).map(el => (el as HTMLImageElement).src))
-        expect(missing).toEqual([])
-        if (pictures) await page.screenshot({path:join(pictures, viewport.width + '-' + (slug.replaceAll('/', '-') || 'overview') + '.png')})
-      })
+for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]]) {
+  test(`all chapters fit a ${width} × ${height} window`, async ({page}) => {
+    await page.setViewportSize({width, height})
+    await open(page)
+    for (const id of CHAPTERS) {
+      for (const at of [0, 0.5]) {
+        await go(page, id, at)
+        await page.waitForTimeout(60)
+      }
+      await expect(page.locator(`#${id}`)).toBeVisible()
     }
-    expect(errors).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    // nothing reaches past the right edge unless it scrolls inside its own box
+    const wide = await page.evaluate(w => [...document.querySelectorAll('main *, footer *, .dock *, .top *')].filter(e => {
+      const r = e.getBoundingClientRect()
+      if (!r.width || r.right <= w + 1) return false
+      for (let q = e.parentElement; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible') return false
+      return true
+    }).map(e => e.outerHTML.slice(0, 80)), width)
+    expect(wide).toEqual([])
+    const broken = await page.locator('img').evaluateAll(els => els.filter(e => !(e as HTMLImageElement).naturalWidth).length)
+    expect(broken).toBe(0)
   })
 }
 
-test('Mobile navigation opens the searchable reference and prints all eleven chapters', async ({page}) => {
-  await page.setViewportSize(viewports[2])
-  await visit(page, '', views[0][1])
-  await page.getByRole('button', {name:'Open navigation'}).click()
-  await page.getByRole('navigation', {name:'Main navigation'}).getByRole('link', {name:'Documentation'}).click()
-  await page.getByRole('button', {name:'Contents and search'}).click()
-  await page.getByRole('searchbox').fill('ABC-PDR')
-  await page.getByRole('navigation', {name:'Chapters'}).getByRole('link', {name:/Verification/}).click()
-  await expect(page.getByRole('heading', {level:1, name:'Verification'})).toBeVisible()
-  await page.getByRole('combobox', {name:/Test suite/}).selectOption('precheck_reports')
-  await page.getByText('Test identifiers and outcomes', {exact:true}).filter({visible:true}).click()
-  await expect(page.getByRole('table', {name:'Individual cases'})).toBeVisible()
-  const link = page.locator('.ref-on-screen .ref-permalink').first()
-  await link.click()
-  expect(new URL(page.url()).hash.split('/')).toHaveLength(4)
-  await page.reload()
-  const section = page.locator('.ref-on-screen .ref-section').first()
-  await expect.poll(() => section.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(100)
-  await page.emulateMedia({media:'print'})
-  await expect(page.locator('.ref-print-edition article:visible')).toHaveCount(11)
+test('the transport steps, resets, plays and follows the keyboard', async ({page}) => {
+  await open(page)
+  await choose(page, 'ws2812b_2led')
+  const d = dock(page)
+  await d.getByRole('button', {name: 'Reset to cycle 1'}).click()
+  expect(await cycle(page)).toBe(1)
+  await d.getByRole('button', {name: 'Next cycle'}).click()
+  expect(await cycle(page)).toBe(2)
+  await expect(page.getByTestId('state')).toHaveText('EXEC') // T3: the first step executes at cycle 2
+  await d.getByRole('button', {name: 'Next instruction'}).click()
+  expect(await cycle(page)).toBe(4)
+  await d.getByRole('button', {name: 'Previous instruction'}).click()
+  expect(await cycle(page)).toBe(2)
+  await page.locator('body').press('.')
+  expect(await cycle(page)).toBe(3)
+  await page.locator('body').press(',')
+  expect(await cycle(page)).toBe(2)
+  await page.locator('body').press('k')
+  await expect(d.getByRole('button', {name: 'Pause'})).toBeVisible()
+  await expect.poll(() => cycle(page), {timeout: 20_000}).toBeGreaterThan(10)
+  await page.locator('body').press('k')
+  await expect(d.getByRole('button', {name: 'Play'})).toBeVisible()
+  const held = await cycle(page)
+  await page.waitForTimeout(400)
+  expect(await cycle(page)).toBe(held)
 })
 
-test('A decoded instruction changes state, firmware advances and exports, capture replays a selected edge', async ({page}) => {
-  await visit(page, 'isa', 'Instruction decoder')
-  await page.getByLabel('Hex word').fill('1201')
-  await page.getByRole('button', {name:'Step clock'}).click()
-  await expect(page.getByText('Clock 1', {exact:true})).toBeVisible()
-  await page.getByRole('button', {name:/Toggle bit 1$/}).click()
-  await expect(page.getByLabel('Hex word')).toHaveValue('1203')
-  await visit(page, 'lab', 'Protocol laboratory')
-  await page.getByRole('button', {name:'Step instruction'}).click()
-  const cursor = page.getByRole('slider', {name:'Timing cursor'})
-  expect(Number(await cursor.inputValue())).toBeGreaterThan(1)
-  await page.getByLabel('Timebase').selectOption('4')
-  await expect(page.getByLabel('Pan window')).toBeVisible()
-  await page.getByRole('button', {name:'Play', exact:true}).click()
-  await page.getByRole('button', {name:'Pause', exact:true}).click()
-  await page.getByLabel('Register format').selectOption('bin')
-  const download = page.waitForEvent('download')
-  await page.getByRole('button', {name:'Export CSV'}).click()
-  expect((await download).suggestedFilename()).toMatch(/\.csv$/)
-  await visit(page, 'replay', 'Capture and replay')
-  await page.getByRole('button', {name:'Next event'}).click()
-  await page.getByRole('button', {name:/Translate · host/}).click()
-  await expect(page.getByRole('heading', {name:'Normalize the timestamp'})).toBeVisible()
-  await page.getByRole('button', {name:/Execute · hardware/}).click()
-  await expect(page.getByRole('heading', {name:'Replay event 2'})).toBeVisible()
-})
-
-test('Physical instruments inspect selected modules and measure routed geometry', async ({page}) => {
-  await visit(page, 'architecture', 'Inside the fabric.')
-  await page.getByLabel('Component', {exact:true}).selectOption('2')
-  await expect(page.getByRole('heading', {name:'Event capture'})).toBeVisible()
-  await page.getByLabel('View', {exact:true}).selectOption('routing')
-  await page.getByLabel('Drawing layer').selectOption('1')
-  await page.getByRole('link', {name:'Inspect database-grid vectors'}).click()
-  await expect(page.getByRole('heading', {name:'The routed layout.'})).toBeVisible()
-  await page.getByRole('checkbox').first().uncheck()
-  await page.getByRole('button', {name:'Zoom in'}).click()
-  await expect(page.getByText('2.0×', {exact:true})).toBeVisible()
-  await page.getByRole('button', {name:'Measure'}).click()
-  const canvas = page.locator('canvas')
-  await canvas.focus()
-  await canvas.press('Enter')
-  await expect(page.getByText('Select the second endpoint.', {exact:true})).toBeVisible()
-  await canvas.press('ArrowRight')
-  await canvas.press('Enter')
-  await expect(page.getByText(/Select another point to start again/)).toBeVisible()
-  const save = page.waitForEvent('download')
-  await page.getByRole('button', {name:'Download original GDS'}).click()
-  const file = await save
-  expect(file.suggestedFilename()).toBe('tt_um_rattandeep_morph_v2.gds')
-  const bytes = await readFile((await file.path())!)
-  expect(createHash('sha256').update(bytes).digest('hex')).toBe('80b9ca6f67562a7149d9a62934955d684361ec486a490467eb855e8086d6f1b6')
-})
-
-test('Audio controls, chapter cues, keyboard seeking and pinned scrolling share a playhead', async ({page}) => {
-  await visit(page, '', views[0][1])
-  await page.getByRole('link', {name:'Cinematic experience'}).click()
-  await expect(page.locator('audio')).toHaveJSProperty('muted', true)
-  await page.getByRole('button', {name:'Skip intro'}).click()
-  await expect(page.getByRole('heading', {level:1, name:film[1].heading})).toBeVisible()
-  const audio = page.locator('audio')
-  await expect.poll(() => audio.evaluate((el:HTMLAudioElement) => el.readyState)).toBeGreaterThan(0)
-  await page.getByRole('button', {name:'Narration off'}).click()
-  await expect(audio).toHaveJSProperty('muted', false)
-  await page.getByLabel('Volume', {exact:true}).fill('0.5')
-  await expect(audio).toHaveJSProperty('volume', 0.5)
-  await page.getByRole('combobox', {name:'Playback speed'}).selectOption('1.5')
-  await expect(audio).toHaveJSProperty('playbackRate', 1.5)
-  await page.getByRole('button', {name:'Play playback'}).click()
-  await expect.poll(() => audio.evaluate((el:HTMLAudioElement)=>el.currentTime)).toBeGreaterThan(0.15)
-  await page.getByRole('button', {name:'Pause playback'}).click()
-  await expect(audio).toHaveJSProperty('paused', true)
-  await page.getByRole('slider', {name:'Seek playback'}).fill(String(timings[1][1]+1))
-  await expect(page.locator('.film-caption')).toHaveText(film[1].cues[1])
-  await page.getByRole('button', {name:'Closed captions'}).click()
-  await expect(page.locator('.film-caption')).toHaveCount(0)
-  await page.getByRole('button', {name:'Chapter transcript'}).click()
-  await page.locator('.transcript button').last().click()
-  const scene = page.getByRole('group', {name:/Film scene/})
-  await scene.focus()
-  await scene.press('ArrowLeft')
-  await expect.poll(() => audio.evaluate((el:HTMLAudioElement)=>el.currentTime)).toBeCloseTo(timings[1][2]-2, 1)
-  await page.getByRole('button', {name:'Scroll to seek'}).click()
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.film-scroll')!.getBoundingClientRect().top + scrollY + 300))
-  await expect.poll(() => audio.evaluate((el:HTMLAudioElement)=>el.currentTime)).toBeLessThan(timings[1][2]-2)
-})
-
-test('Core interfaces meet automated WCAG A and AA checks', async ({page}) => {
-  test.setTimeout(300_000)
-  const scans: Array<readonly [string, string | RegExp]> = [
-    ...views, ['cinema/architecture',film[3].heading],...chapters.map(c=>['docs/'+c.slug,c.title] as const),
-  ]
-  const violations: string[] = []
-  for (const viewport of [viewports[0], viewports[2]]) {
-   await page.setViewportSize(viewport)
-   for (const [slug,title] of scans) {
-    await visit(page, slug, title)
-    if (slug === 'layout') await expect(page.getByRole('button',{name:'Fit'})).toBeVisible()
-    const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()
-    for (const v of result.violations) violations.push(`${viewport.width}px · ${slug||'overview'} · ${v.id} · ${v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(', ')}`)
-   }
+test('die labels, timeline, state machine, listing, memory map and ledger show the same cycle', async ({page}) => {
+  await open(page)
+  await go(page, 'execution', 0.3)
+  const ex = page.locator('#execution')
+  for (const id of ['uart_tx_a5', 'spi_mode0_a5', 'dmx512_5ch', 'onewire_read_rom', 'manchester_compact_1mbps']) {
+    await choose(page, id)
+    for (const keys of [']]]', ']]]]].', ']..']) {
+      for (const k of keys) await page.locator('body').press(k)
+      const now = await cycle(page), pc = await page.getByTestId('pc').innerText(), state = await page.getByTestId('state').innerText()
+      const row = ex.locator('.listing li.on')
+      await expect(row).toHaveCount(1)
+      await expect(row.locator('i')).toHaveText(pc)
+      await expect(ex.locator('.fsm-node.on')).toHaveText(state)
+      await expect(ex.locator('.memmap')).toHaveAttribute('aria-label', new RegExp(`at word ${Number(pc)}$`))
+      await expect(ex.getByRole('slider', {name: /Execution timeline/})).toHaveAttribute('aria-valuenow', String(now))
+      await expect(ex.locator('.ledger-sum')).toContainText(`now at cycle ${now}`)
+      await expect(page.locator('[data-anchor=pc] em')).toHaveText(`pc ${Number(pc)} · ${state}`)
+      const asm = (await page.getByTestId('ir').innerText()).replace(/^\w{4}\s+/, '')
+      await expect(page.locator('[data-anchor=ir] em')).toHaveText(asm)
+      // one cycle into a step the register holds the word the listing marks
+      if (state !== 'FETCH') await expect(row.locator('span')).toHaveText(asm)
+    }
   }
-  expect(violations).toEqual([])
+})
+
+test('the timeline can be scrubbed with the pointer and the keyboard', async ({page}) => {
+  await open(page)
+  await choose(page, 'ws2812b_2led')
+  const line = page.locator('#execution').getByRole('slider', {name: /Execution timeline/})
+  await line.scrollIntoViewIfNeeded()
+  await line.focus()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowRight')
+  expect(await cycle(page)).toBe(2)
+  await page.keyboard.press('Shift+ArrowRight')
+  expect(await cycle(page)).toBe(12)
+  const box = (await line.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.8, box.y + 60)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.4, box.y + 60, {steps: 5})
+  await page.mouse.up()
+  expect(await cycle(page)).toBeGreaterThan(50)
+  await page.keyboard.press('End')
+  await expect(page.getByTestId('state')).toHaveText('HALT')
+})
+
+test('every certified gap of every post-freeze program rests inside its window', async ({page}) => {
+  await open(page)
+  const math = page.locator('#mathematics')
+  for (const name of ['WS2812B', 'DMX512', '1-Wire', 'Manchester · exact', 'Manchester · compact']) {
+    await math.getByRole('button', {name, exact: true}).click()
+    await math.getByRole('slider', {name: /Execution timeline/}).press('End')
+    const rows = math.locator('.sweep-row')
+    const n = await rows.count()
+    expect(n).toBeGreaterThan(0)
+    for (let k = 0; k < n; k++) {
+      await expect(rows.nth(k)).toHaveAttribute('data-state', 'ok')
+      const [done, total] = (await rows.nth(k).locator('.gapn').innerText()).split(' / ').map(Number)
+      expect(done).toBe(total)
+      expect(total).toBeGreaterThan(0)
+    }
+  }
+})
+
+test('mathematics: window calculator, T4 on the chip and the infeasible request', async ({page}) => {
+  await open(page)
+  const m = page.locator('#mathematics')
+  await expect(m.getByText('No whole number of cycles fits')).toBeVisible()
+  await m.getByRole('button', {name: 'Manchester 1 Mb/s'}).click()
+  await expect(m.getByText(/Achievable gaps in the window: 24, 25, 26/)).toBeVisible()
+  await m.getByRole('slider', {name: 'Clock frequency in MHz'}).fill('1')
+  await expect(m.getByText('No whole number of cycles fits')).toBeVisible()
+  const req = m.getByRole('slider', {name: /10 Mb\/s request/})
+  await expect(m.getByText(/^Architectural:/)).toBeVisible()
+  await req.fill('40')
+  await expect(m.getByText(/^Template-relative:/)).toBeVisible()
+  await m.getByRole('button', {name: 'Run this on the chip'}).click()
+  await expect(dock(page).getByLabel('Program', {exact: true}).locator('option:checked')).toHaveText(/T4/)
+  await expect(m.getByText('has no certificate')).toBeVisible()
+})
+
+test('analyzer playground: delays move the gaps, run on the model and return to the certified image', async ({page}) => {
+  await open(page)
+  const a = page.locator('#analyzer')
+  await a.getByRole('button', {name: 'WS2812B', exact: true}).click()
+  await expect(a.locator('.pipeline > li')).toHaveCount(7)
+  await expect(a.getByRole('status')).toContainText('certified assignment')
+  await a.getByRole('slider', {name: 'WAIT parameter th'}).fill('60')
+  await expect(a.getByRole('status')).toContainText('At least one window is violated')
+  await expect(a.locator('.checks tr.bad')).not.toHaveCount(0)
+  await a.getByRole('button', {name: 'Run these delays on the chip'}).click()
+  await expect(dock(page).getByLabel('Program', {exact: true}).locator('option:checked')).toHaveText(/your parameters/)
+  await expect(page.locator('#execution .listing')).toContainText('WAIT 60')
+  await a.getByRole('button', {name: 'Back to the certified image'}).click()
+  await expect(a.getByRole('status')).toContainText('certified assignment')
+  await expect(page.locator('#execution .listing')).not.toContainText('WAIT 60')
+  await a.getByRole('button', {name: '1-Wire'}).click()
+  await expect(a.getByRole('button', {name: 'Run these delays on the chip'})).toBeDisabled()
+})
+
+test('switching the protocol in one chapter switches it everywhere', async ({page}) => {
+  await open(page)
+  const c = page.locator('#adaptability')
+  await c.getByRole('button', {name: 'DMX512', exact: true}).click()
+  await expect(c.getByText(/needs an external RS-485 transceiver/)).toBeVisible()
+  await expect(dock(page).getByLabel('Program', {exact: true})).toHaveValue('dmx512_5ch')
+  for (const id of ['execution', 'mathematics', 'analyzer']) {
+    await expect(page.locator('#' + id).getByRole('button', {name: 'DMX512', exact: true})).toHaveAttribute('aria-pressed', 'true')
+  }
+  await choose(page, 'uart_tx_a5')
+  await expect(c.getByText('The chip is running another program.')).toBeVisible()
+  await c.getByRole('button', {name: 'Load DMX512'}).click()
+  await expect(dock(page).getByLabel('Program', {exact: true})).toHaveValue('dmx512_5ch')
+})
+
+test('the replay chapter borrows the chip and gives it back', async ({page}) => {
+  await open(page)
+  await choose(page, 'spi_mode0_a5')
+  for (const k of ']]]]') await page.locator('body').press(k)
+  const before = await cycle(page)
+  await go(page, 'replay', 0.4)
+  await expect(dock(page).getByLabel('Program', {exact: true})).toHaveValue('replay')
+  const line = page.locator('#execution').getByRole('slider', {name: /Execution timeline/})
+  await line.evaluate(e => e.dispatchEvent(new KeyboardEvent('keydown', {key: 'End', bubbles: true})))
+  await expect(page.locator('#replay tbody tr.on')).toHaveCount(3)
+  await expect(page.locator('#replay')).toContainText('captured 0, 6, 12; replayed 0, 6, 12 cycles')
+  await go(page, 'verification', 0.3)
+  await expect(dock(page).getByLabel('Program', {exact: true})).toHaveValue('spi_mode0_a5')
+  expect(await cycle(page)).toBe(before)
+})
+
+test('verification: each theorem shows its statement, limits and assertions', async ({page}) => {
+  await open(page)
+  const v = page.locator('#verification')
+  for (const t of ['T1 · Step cost', 'T2 · Gap lattice', 'T3 · Reset completeness', 'T4 · Edge latency', 'T5 · Bounded progress']) {
+    await v.getByRole('button', {name: t}).click()
+    await expect(v.getByRole('button', {name: t})).toHaveAttribute('aria-pressed', 'true')
+    await expect(v.locator('.sva').first().locator('.nm').first()).toHaveText(new RegExp('^' + t.slice(0, 2) + '_'))
+  }
+  await v.getByText(/^Negative controls/).click()
+  await expect(v.getByText('wait_cost_off_by_one').last()).toBeVisible()
+  await choose(page, 'ws2812b_2led')
+  await page.locator('#execution').getByRole('slider', {name: /Execution timeline/}).press('End')
+  await expect(v.locator('.monitor')).toContainText('all as stated')
+})
+
+test('layout explorer: regions, layers, overlays, zoom and keyboard', async ({page}) => {
+  await open(page)
+  const x = page.locator('.explorer')
+  await x.scrollIntoViewIfNeeded()
+  const view = x.getByRole('img', {name: /Layout explorer/})
+  const shot = async () => (await x.locator('.explorer-view').screenshot()).toString('base64')
+  await page.waitForTimeout(1500)
+  const start = await shot()
+  for (const [name, label] of [['Die', /whole die/], ['Cells', /60 × 30/], ['Logic', /logic region/]] as const) {
+    await x.getByRole('button', {name, exact: true}).click()
+    await expect(view).toHaveAttribute('aria-label', label)
+  }
+  await page.waitForTimeout(800)
+  await x.getByRole('button', {name: 'Zoom in'}).click()
+  expect(await shot()).not.toBe(start)
+  const zoomed = await shot()
+  await view.focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await shot()).not.toBe(zoomed)
+  const moved = await shot()
+  await x.getByLabel('clock tree, 616 buffers').check()
+  await x.getByLabel('flip-flops by function').check()
+  await x.getByLabel('Metal3').uncheck()
+  await x.getByRole('slider', {name: 'Layer separation'}).fill('0.5')
+  expect(await shot()).not.toBe(moved)
+  // a plain wheel scrolls the page
+  await view.hover()
+  const y = await page.evaluate(() => scrollY)
+  await page.mouse.wheel(0, 300)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y)
+})
+
+test('benchmarks: cells explain themselves and rows load their program', async ({page}) => {
+  await open(page)
+  const b = page.locator('#benchmarks')
+  await b.getByRole('cell', {name: /^DMX512 \(6 slots\) at 100 MHz/}).focus()
+  await expect(b.locator('.heat-info')).toContainText('DMX512 (6 slots) at 100 MHz: memory')
+  await b.getByRole('button', {name: '1-Wire READ ROM'}).click()
+  await expect(dock(page).getByLabel('Program', {exact: true})).toHaveValue('onewire_read_rom')
+  await expect(b.getByRole('button', {name: 'Manchester 10 Mb/s exact (1 B)'})).toBeDisabled()
+})
+
+test('chapters can be reached by link and the skip link comes first', async ({page}) => {
+  await open(page)
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', {name: 'Skip to content'})).toBeFocused()
+  await page.getByRole('navigation', {name: 'Chapters'}).getByRole('link', {name: /Verification/}).click()
+  await expect(page.locator('#verification-title')).toBeInViewport()
+  await expect(page.getByRole('navigation', {name: 'Chapters'}).getByRole('link', {name: /Verification/})).toHaveAttribute('aria-current', 'step')
+})
+
+test('reduced motion: nothing moves until the visitor asks', async ({page}) => {
+  await open(page)
+  await expect(dock(page).getByRole('button', {name: 'Play'})).toBeVisible()
+  const c = await cycle(page)
+  await page.waitForTimeout(700)
+  expect(await cycle(page)).toBe(c)
+  expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0)
+  const a = await page.screenshot()
+  await page.waitForTimeout(500)
+  expect((await page.screenshot()).equals(a)).toBe(true)
+})
+
+test.describe('with motion allowed', () => {
+  test.use({contextOptions: {reducedMotion: 'no-preference'}})
+  test('the program runs on its own', async ({page}) => {
+    await open(page)
+    await expect(dock(page).getByRole('button', {name: 'Pause'})).toBeVisible()
+    const c = await cycle(page)
+    await expect.poll(() => cycle(page), {timeout: 30_000}).not.toBe(c)
+  })
+})
+
+test('without WebGL the page keeps its content and the simulation', async ({page}) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith('webgl') ? null : (real as (...a: unknown[]) => unknown).call(this, type, ...rest)
+    } as never
+  })
+  await open(page, 'fallback')
+  await expect(page.getByAltText(/Pre-rendered isometric view/)).toBeVisible()
+  await page.locator('#physical-explorer').scrollIntoViewIfNeeded()
+  await expect(page.getByAltText(/Whole die rendered/)).toBeVisible()
+  await choose(page, 'uart_tx_a5')
+  await page.locator('body').press(']')
+  await page.locator('body').press(']')
+  await expect(page.locator('#execution .listing li.on i')).toHaveText(await page.getByTestId('pc').innerText())
+})
+
+test('a lost WebGL context falls back to the picture', async ({page}) => {
+  await open(page)
+  await page.locator('.stage-canvas').evaluate(c => (c as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext())
+  await expect(page.locator('.stage')).toHaveAttribute('data-mode', 'fallback')
+  await page.locator('body').press('.')
+  expect(await cycle(page)).toBe(2)
+})
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`no accessibility violations found by axe at ${width} px`, async ({page}) => {
+    test.setTimeout(240_000)
+    await page.setViewportSize({width, height})
+    await open(page)
+    const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.slice(0, 4).map(n => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')}`)).toEqual([])
+  })
+}
+
+test('published files carry no personal data, source maps or debugging hooks', async ({page, request}) => {
+  const files = new Set<string>()
+  page.on('response', r => { if (r.url().includes('/MORPH/')) files.add(r.url()) })
+  await open(page)
+  await page.locator('#physical-explorer').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(1000)
+  const text = [await page.content()]
+  for (const f of files) if (/\.(js|css|svg|html)$|\/MORPH\/$/.test(f)) text.push(await (await request.get(f)).text())
+  expect(text.length).toBeGreaterThan(4)
+  const all = text.join('\n')
+  expect(all).not.toMatch(/[\w.+-]+@(gmail|outlook|hotmail|yahoo|proton)\./i)
+  expect(all).not.toMatch(/\/home\/|C:\\+Users|tt_um_|__morph|sourceMappingURL=/)
+  await expect(page.getByRole('contentinfo')).toContainText('MORPH by Vlastimir')
+  await expect(page.getByRole('contentinfo').getByRole('link', {name: 'AI assistance'})).toHaveAttribute('href', /#ai-assistance$/)
 })

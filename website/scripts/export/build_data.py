@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PIN = "66d6849e6f5a30eb6ba5f9906534097048a0cc19"  # competition/morph-x-final; update together with the data
+PIN = "958614b4b82224006e5bf298905db2f79060d195"  # competition/morph-x-final; update together with the data
 SITE = Path(__file__).resolve().parents[2]
 OUT = SITE / "src" / "data"
 CLOCK = 50_000_000
@@ -124,6 +124,35 @@ class Exporter:
                 assert base[i] >> 12 == 3 and base[i] & 0xFF == assignment[p], (p, i)
         return slots
 
+    def measurements(self, words, cert, onewire):
+        """Every gap the certificate checker measures on the reference model, as
+        [constraint index, step m, step n]: the gap is X_n - X_m (L1).  Steps do
+        not depend on the WAIT values, so the pairs also hold for other parameters."""
+        mt = self.mt
+        env = None
+        if onewire:
+            slave = self.dec.OneWireSlave(CLOCK, rom=(0x28,))
+            env = lambda cycle, out, oe: slave.line(cycle, bool(oe & 1) and not (out & 1))
+        events, log = mt.observe_events(words, mt.parse_template(cert["template"]), env)
+        step = {cycle: m for m, (cycle, _) in enumerate(log)}
+        constraints = mt.load_constraints(cert["spec"], cert["clock_hz"])
+        allowed = {}
+        for c in cert["checks"]:
+            allowed.setdefault(c["constraint"], []).append(c["gap_range"])
+        rows = []
+        for i, c in enumerate(constraints):
+            for k, (t, _, tags, _c) in enumerate(events):
+                if c.source not in tags:
+                    continue
+                for t2, _, tags2, _c2 in events[k + 1:]:
+                    if any(x in tags2 for x in c.targets):
+                        assert any(lo <= t2 - t <= hi for lo, hi in allowed[c.cid]), (c.cid, t2 - t)
+                        rows.append([i, step[t], step[t2]])
+                        break
+        rows.sort(key=lambda r: (r[1], r[2], r[0]))
+        return {"constraints": [{"id": c.cid, "low": c.low, "high": c.high, "target": c.target} for c in constraints],
+                "gaps": rows}
+
     def program(self, pid, label, short, words, source, extra):
         slave = None
         if extra.get("onewire"):
@@ -179,6 +208,7 @@ class Exporter:
                                                 "occurrences", "passed")} for c in cert["checks"]],
             },
             "slots": self.param_slots(template, cert["assignment"]),
+            "measure": self.measurements(words, cert, onewire),
             "decoded": self.decoded(pid, r),
         })
         return prog

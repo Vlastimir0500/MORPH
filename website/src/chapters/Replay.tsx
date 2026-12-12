@@ -1,85 +1,77 @@
-import {useEffect, useMemo, useRef, useState} from 'react'
-import {blob, replay} from '../data'
+import {useEffect, useRef} from 'react'
+import {blob, programs, replay} from '../data'
+import {sim, traceOf, useSim} from '../sim/clock'
 import {hex} from '../sim/engine'
-import {runTrace} from '../sim/trace'
-import {sim} from '../sim/clock'
-import {stageBus} from '../scene/Stage'
+import {captureRecords, recordIndex, replayOrigin} from '../sim/state'
+import {Listing} from '../ui/Machine'
 import {Chapter} from './Chapter'
 
-/** Capture record as stored by morph_x_trace_capture.sv: {ticks[15:0], changes[7:0], pin_sync[7:0]}. */
-const records = replay.capture.slots.map(([levels, changed, lo, hi]) => ((hi << 24) | (lo << 16) | (changed << 8) | levels) >>> 0)
+const trace = traceOf(programs.find(p => p.id === 'replay')!).trace
+const captured = captureRecords.map((r, k) => [recordIndex(trace, k), r.levels & 1])
+const driven = trace.events.filter(([, oe]) => oe & 1).map(([i, , out]) => [i, out & 1])
+const SPAN = trace.haltIndex + 3
+const X = (i: number) => 112 + i / SPAN * 480
 
-function Wave({edges, until, span, cls, offset = 0}: {edges: [number, number][]; until: number; span: number; cls: string; offset?: number}) {
-  const X = (c: number) => 10 + ((c + offset) / span) * 580
-  let d = `M${X(0)} 44`, lvl = 0
-  for (const [c, v] of edges) { if (c > until) break; d += `H${X(c)}V${v ? 12 : 44}`; lvl = v }
-  d += `H${X(Math.min(until, span))}`
-  void lvl
-  return <path d={d} className={cls}/>
+/** Both waveforms on the cycle axis of the running replay program. */
+function Overlay() {
+  const head = useRef<SVGGElement>(null), clip = useRef<SVGRectElement>(null)
+  useEffect(() => sim.onFrame(s => {
+    const on = s.program.id === 'replay', x = X(on ? Math.min(s.t, SPAN) : SPAN)
+    head.current?.setAttribute('transform', `translate(${x.toFixed(1)},0)`); head.current?.setAttribute('opacity', on ? '1' : '0')
+    clip.current?.setAttribute('width', x.toFixed(1))
+  }), [])
+  const path = (edges: number[][], hi: number, lo: number) => edges.reduce((d, [i, v]) => d + `H${X(i).toFixed(1)}V${v ? hi : lo}`, `M${X(0)} ${lo}`) + `H${X(SPAN)}`
+  const gap = (a: number, b: number, y: number) => <g key={a} className="gap"><path d={`M${X(a)} ${y - 4}v8M${X(a)} ${y}H${X(b)}M${X(b)} ${y - 4}v8`}/>
+    <text x={(X(a) + X(b)) / 2} y={y - 5} textAnchor="middle">{b - a}</text></g>
+  return <svg viewBox="0 0 600 150" className="replay-wave" role="img" aria-label="Captured and replayed edges on one cycle axis; both have gaps of 6 and 6 cycles">
+    <defs><clipPath id="ran"><rect ref={clip} x={0} y={0} width={600} height={150}/></clipPath></defs>
+    {Array.from({length: SPAN + 1}, (_, k) => <line key={k} x1={X(k)} x2={X(k)} y1={8} y2={142} className={'grid' + (k % 6 === replayOrigin(trace) % 6 ? ' major' : '')}/>)}
+    <text x={0} y={36}>captured input</text><text x={0} y={122}>replayed output</text>
+    <path d={path(captured, 16, 50)} className="cap ghost"/><path d={path(driven, 102, 136)} className="rep ghost"/>
+    <g clipPath="url(#ran)"><path d={path(captured, 16, 50)} className="cap"/><path d={path(driven, 102, 136)} className="rep"/></g>
+    {captured.slice(1).map(([b], k) => gap(captured[k][0], b, 78))}
+    <g ref={head}><line y1={4} y2={146} className="cursor"/></g>
+  </svg>
 }
 
 export function Replay() {
-  const t = useMemo(() => runTrace(replay.words, [[0, 0]], 64, 4), [])
-  const drives = useMemo(() => t.events.filter(([, oe]) => oe & 1).map(([i, , out]) => [i + 1, out & 1] as [number, number]), [t])
-  const captured: [number, number][] = replay.capture.slots.map(([lv, , lo, hi]) => [(hi << 8) | lo, lv & 1])
-  const firstCap = captured[0][0], firstRep = drives[0][0]
-  const span = 28
-  const [now, setNow] = useState(span)
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = box.current!
-    let visible = false, raf = 0, t0 = performance.now()
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      stageBus.capture = visible ? records : null
-    }, {threshold: 0.15})
-    io.observe(el)
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const loop = (ms: number) => {
-      if (visible && !reduce && sim.playing) setNow(((ms - t0) / 1000 * 4) % (span + 6))
-      else if (!visible) t0 = ms
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => { cancelAnimationFrame(raf); io.disconnect(); stageBus.capture = null }
-  }, [])
-  const cur = Math.min(span, now)
-  const lit = (c: number) => cur >= c
-  return <Chapter id="replay" n={6} title="Capture and replay" tall
-    lede="MORPH X records input changes on chip, and the host compiles them back into a program that reproduces the same relative timing. It replays edges; it does not infer protocols.">
-    <div className="replay" ref={box}>
-      <div className="panel span2">
-        <h3 className="panel-title">Original and replayed waveform <span>aligned at the first edge · cycle {Math.floor(cur)}</span></h3>
-        <svg viewBox="0 0 600 120" className="replay-wave" role="img" aria-label="Captured edges at timestamps 7, 13 and 19 and replayed edges 6 cycles apart, overlaid">
-          {Array.from({length: span + 1}, (_, k) => <line key={k} x1={10 + k / span * 580} x2={10 + k / span * 580} y1={6} y2={104} className="grid"/>)}
-          <g transform="translate(0,4)"><Wave edges={captured.map(([c, v]) => [c - firstCap + 2, v])} until={cur} span={span} cls="cap"/></g>
-          <g transform="translate(0,54)"><Wave edges={drives.map(([c, v]) => [c - firstRep + 2, v])} until={cur} span={span} cls="rep"/></g>
-          <text x={14} y={14} className="lbl">captured uio_in[0]</text><text x={14} y={64} className="lbl">replayed uio_out[0]</text>
-          <line x1={10 + cur / span * 580} x2={10 + cur / span * 580} y1={2} y2={108} className="cursor"/>
-        </svg>
-        <p className="fine">Relative edge times: captured {captured.map(([c]) => c - firstCap).join(', ')} · replayed on the model {drives.map(([c]) => c - firstRep).join(', ')} cycles.
-          Agreement is exact for this capture, in the reference model and in the repository's RTL test.</p>
+  const {on, n} = useSim(s => {
+    const on = s.program.id === 'replay'
+    return {on, n: on ? captureRecords.filter((_, k) => s.index >= recordIndex(s.trace, k)).length : captureRecords.length}
+  })
+  return <Chapter id="replay" n={6} title="Record an edge, play it back" tall
+    lede="MORPH X records input changes on chip. The host compiles the record back into a program that reproduces the same relative timing. It replays edges; it does not infer protocols.">
+    <div className="stack">
+      <div className="panel">
+        <h3 className="panel-title">Original and replay, aligned at the first edge <span>{on ? 'running on the chip now' : 'paused'}</span></h3>
+        <Overlay/>
+        {!on && <div className="row-buttons"><button className="btn" onClick={() => { sim.setProgram('replay'); sim.play(true) }}>Run the replay on the chip</button></div>}
+        <p className="fine">Edge times relative to the first: captured {captured.map(([i]) => i - captured[0][0]).join(', ')}; replayed {driven.map(([i]) => i - driven[0][0]).join(', ')} cycles.
+          Agreement is exact for this capture, on the reference model and in the repository's RTL test. The real recording precedes the replay; the two are overlaid here.
+          This chapter runs its own program and hands the chip back when you leave.</p>
       </div>
-      <ol className="replay-steps">
-        <li className={lit(2) ? 'on' : ''}><h4>Trace capture</h4>
-          <p>status 0x{hex(replay.capture.status, 2)}: {records.length} events, primed</p>
-          <table className="mono-table"><thead><tr><th>slot</th><th>ticks</th><th>changed</th><th>levels</th><th>record</th></tr></thead>
-            <tbody>{replay.capture.slots.map(([lv, ch, lo, hi], k) => <tr key={k} className={lit(((hi << 8) | lo) - firstCap + 2) ? 'on' : ''}>
-              <td>{k}</td><td>{(hi << 8) | lo}</td><td>{hex(ch, 2)}</td><td>{hex(lv, 2)}</td><td>{hex(records[k], 8)}</td></tr>)}</tbody></table>
-          <p className="fine">On the die, the capture-buffer flip-flops of slots 0–2 hold these records; bits that are 1 are lit, at their real placement.</p>
-        </li>
-        <li className={lit(8) ? 'on' : ''}><h4>Temporal IR</h4>
-          <pre>{replay.ir.events.map(e => `cycle ${String(e.cycle).padStart(2)} → ${e.value}`).join('\n')}</pre>
-          <p className="fine">pin {replay.ir.pin} · relative timing only</p></li>
-        <li className={lit(14) ? 'on' : ''}><h4>Replay compiler</h4>
-          <pre>{replay.assembly.trim()}</pre></li>
-        <li className={lit(20) ? 'on' : ''}><h4>Firmware and check</h4>
-          <pre>{replay.words.map(w => hex(w)).join(' ')}</pre>
-          <p className="fine">model: first DRIVE at cycle {replay.verification.first_drive_model_cycle}, HALT at {replay.verification.halt_model_cycle}, pin released before HALT.</p>
-          <button className="btn ghost" onClick={() => { sim.setProgram('replay'); sim.play(true) }}>Run it in the shared simulation</button></li>
-      </ol>
+      <div className="panel">
+        <h3 className="panel-title">1 · Capture buffer <span>{n} of 8 records used</span></h3>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Capture records">
+          <table className="mono-table"><thead><tr><th>slot</th><th>ticks</th><th>changed</th><th>levels</th><th>stored word</th></tr></thead>
+            <tbody>{captureRecords.map((r, k) => <tr key={k} className={k < n ? 'on' : ''}>
+              <td>{k}</td><td>{r.ticks}</td><td>{hex(r.changed, 2)}</td><td>{hex(r.levels, 2)}</td><td>{hex(r.word, 8)}</td></tr>)}</tbody></table>
+        </div>
+        <p className="fine">Each stored word lights on the die as it fills, in the capture-buffer flip-flops that would hold it. Read-back status 0x{hex(replay.capture.status, 2)}: {captureRecords.length} events, primed.</p>
+      </div>
+      <div className="two-up">
+        <div className="panel">
+          <h3 className="panel-title">2 · Relative timing</h3>
+          <ul className="words big">{replay.ir.events.map((e, k) => <li key={k} className={k < n ? 'on' : ''}><i>+{e.cycle}</i>pin {replay.ir.pin} <span>→ {e.value}</span></li>)}</ul>
+        </div>
+        <div className="panel">
+          <h3 className="panel-title">3 · Compiled program</h3>
+          {on ? <Listing rows={7} label="Replay program listing"/> : <pre className="source">{replay.assembly.trim()}</pre>}
+        </div>
+      </div>
     </div>
-    <details className="limits"><summary>Limits</summary><ul>{replay.limits.map(l => <li key={l}>{l}</li>)}</ul>
+    <p className="fine">Check on the model: first DRIVE at cycle {replay.verification.first_drive_model_cycle}, HALT at cycle {replay.verification.halt_model_cycle}, pin released before HALT.</p>
+    <details className="limits"><summary>Limits of the replay tool</summary><ul>{replay.limits.map(l => <li key={l}>{l}</li>)}</ul>
       <p className="fine">The last item is the replay tool's own wording; an RTL test of replayed images now exists (<a href={blob('sim/test_morph_x_replay_rtl.py')}>sim/test_morph_x_replay_rtl.py</a>).</p></details>
   </Chapter>
 }

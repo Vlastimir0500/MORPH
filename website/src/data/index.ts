@@ -4,6 +4,7 @@ import metaJson from './meta.json'
 import formalJson from './formal.json'
 import replayJson from './replay.json'
 import layersJson from './layers.json'
+import qualificationJson from './qualification.json'
 
 export interface Check {
   constraint: string; gap: string; gap_range: number[]; window: number[]
@@ -24,8 +25,12 @@ export interface Program {
   inputs: number[][]; cycles: number; haltedAt: number | null
   reference: {fingerprint: string; events: number[][]; final: number[]}
   hwComparedCycles: number | null; pins: number[]
+  /** inputs worth a lane of their own in the timeline */
+  inputPins?: number[]
   template?: string; templatePath?: string; certificate?: Certificate
   slots?: Record<string, number[]>
+  /** gaps measured by the certificate checker, as [constraint, step m, step n] */
+  measure?: {constraints: {id: string; low: number; high: number; target: number | null}[]; gaps: number[][]}
   decoded?: {bytes: number[]; violations: unknown[]; meaning: string}
   slaveLow?: number[][]; slave?: {received: number[]; violations: unknown[]; presencePulses: number; rom: number[]}
 }
@@ -37,6 +42,8 @@ export const bench = benchJson
 export const formal = formalJson
 export const replay = replayJson
 export const layers = layersJson
+/** the CI build whose layout is shown, and the latest fully qualified one */
+export const qualification = qualificationJson
 export const REPO = 'https://github.com/Vlastimir0500/MORPH'
 export const blob = (path: string) => `${REPO}/blob/${meta.commit}/${path}`
 export const tree = (path: string) => `${REPO}/tree/${meta.commit}/${path}`

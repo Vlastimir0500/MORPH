@@ -22,9 +22,6 @@ import {Benchmarks} from './chapters/Benchmarks'
 import {Footer, Research} from './chapters/Research'
 import {REPO} from './data'
 import {sim} from './sim/clock'
-import {POSES} from './scene/choreography'
-import {stageBus} from './scene/Stage'
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as unknown as {__morph: unknown}).__morph = {sim, POSES, stageBus}
 
 function Rail() {
   const [active, setActive] = useState('hero')
@@ -35,6 +32,11 @@ function Rail() {
     CHAPTERS.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
   }, [])
+  // the replay chapter runs its own program; passing through quickly does not start it
+  useEffect(() => {
+    const timer = setTimeout(() => sim.cue(active === 'replay' ? 'replay' : null), 220)
+    return () => clearTimeout(timer)
+  }, [active])
   return <nav className="rail" aria-label="Chapters">
     <ol>{CHAPTERS.map(([id, title], i) => <li key={id}><a href={'#' + id} aria-current={active === id ? 'step' : undefined}>
       <span className="rail-n">{String(i).padStart(2, '0')}</span><span className="rail-t">{title}</span></a></li>)}</ol>

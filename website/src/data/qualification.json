@@ -1,0 +1,46 @@
+{
+ "layout": {
+  "run": 44727701671,
+  "formalRun": 44727701632,
+  "commit": "1290ce43340776ee7572a82d46e6abbf18121240",
+  "date": "2026-11-20",
+  "flow": "LibreLane 3.1.0.dev4",
+  "pdk": "89d42ee6d2fd9b50b86a1aada6fee6673c3e6008",
+  "gds": "a85915640317aead01dbcda21f2c18d78eb1dd15183448c4cbfebee5ca0581dd",
+  "cells": 9409,
+  "wireMm": 346.9,
+  "setupNs": [
+   6.595,
+   8.581,
+   9.671
+  ],
+  "holdNs": 0.102,
+  "powerMw": 8.028,
+  "drc": 0,
+  "lvs": 0,
+  "antenna": 0,
+  "diodes": 6
+ },
+ "latest": {
+  "run": 48825818455,
+  "formalRun": 48825817776,
+  "commit": "958614b4b82224006e5bf298905db2f79060d195",
+  "date": "2026-12-11",
+  "flow": "LibreLane 3.1.0rc1",
+  "pdk": "e73adb4045731ddec21634146d536380057f6a26",
+  "gds": "3d3f05936cbdbe5f4782e14fc8e4fb99eb0e343f1ef0e239033e5881ba6c3a3b",
+  "cells": 9382,
+  "wireMm": 372.2,
+  "setupNs": [
+   6.608,
+   8.516,
+   9.64
+  ],
+  "holdNs": 0.103,
+  "powerMw": 7.875,
+  "drc": 0,
+  "lvs": 0,
+  "antenna": 0,
+  "diodes": 2
+ }
+}

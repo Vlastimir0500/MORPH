@@ -1,9 +1,0 @@
-{
-  "artifactId": 14493101485,
-  "packageSha256": "1e2e67642460c50a6688197d00a3a26ddf518d4adf5e6c69e4e6ef8e967f0a70",
-  "members": {
-    "tt_submission/stats/synthesis-stats.txt": "2d498266af8c7ad44be850efa676f19a5120eee303933e1a5da81d2027d69b88",
-    "tt_submission/commit_id.json": "f8f78de2cf37c1cbeee9e76c9ee222a72b16db6217aab614a40592a3f270735a",
-    "tt_submission/pdk.json": "759d7f98d5315daecb0f1a1cc3d8b43c0eb1e9bc7445fb9f5c2dcccdd526e5bd"
-  }
-}

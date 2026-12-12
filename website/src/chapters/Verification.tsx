@@ -1,6 +1,6 @@
 import {useState} from 'react'
-import {blob, formal, meta, postfreeze, REPO} from '../data'
-import {Tex} from '../ui/Machine'
+import {blob, formal, meta, postfreeze, qualification, REPO} from '../data'
+import {Choice, RuntimeMonitor, Tex} from '../ui/Machine'
 import {Chapter} from './Chapter'
 
 const THEOREMS = [
@@ -38,29 +38,30 @@ export function Verification() {
   const T = THEOREMS[sel]
   const asserts = formal.assertions.filter(a => a.name.startsWith(T.id + '_'))
   const hw = postfreeze.reduce((a, p) => a + (p.hwComparedCycles ?? 0), 0)
-  const badge = (wf: string) => `${REPO}/actions/workflows/${wf}/badge.svg?branch=competition%2Fmorph-x-final`
-  return <Chapter id="verification" n={7} title="Formal verification" wide
-    lede="Five timing theorems are proved by unbounded k-induction on the protected production RTL. The proof is about selected properties of the engine, not about the whole chip.">
+  const Q = qualification.latest
+  return <Chapter id="verification" n={7} title="Proved, then watched" wide
+    lede="Five timing theorems are proved by unbounded k-induction on the protected production RTL. The proof covers selected properties of the engine, not the whole chip. Beside it, the running program is checked against the same statements.">
     <div className="verif-grid">
       <div className="panel">
-        <div className="seg" role="tablist" aria-label="Theorem">
-          {THEOREMS.map((x, k) => <button key={x.id} role="tab" aria-selected={k === sel} className={k === sel ? 'on' : ''} onClick={() => setSel(k)}>{x.id} · {x.name}</button>)}
-        </div>
+        <Choice label="Theorem" value={sel} options={THEOREMS.map((x, k) => [k, `${x.id} · ${x.name}`])} onChange={setSel}/>
         <Tex block>{T.tex}</Tex>
         <p>{T.plain}</p>
         <dl className="kv">
           <div><dt>assumptions</dt><dd>{T.assume}</dd></div>
           <div><dt>limits</dt><dd>{T.limits}</dd></div>
-          <div><dt>refuted neighbours</dt><dd>{T.controls.length ? T.controls.map(c => <code key={c}>{c}</code>) : '—'}</dd></div>
+          <div><dt>refuted neighbours</dt><dd>{T.controls.length ? T.controls.map(c => <code key={c}>{c}</code>) : 'none'}</dd></div>
         </dl>
-        <h4 className="sub">SystemVerilog assertions <a href={blob(formal.propsPath)}>temporal_props.svh</a></h4>
+        <h3 className="sub">SystemVerilog assertions <a href={blob(formal.propsPath)}>temporal_props.svh</a></h3>
         <ul className="sva">{asserts.map(a => <li key={a.name}><code className="nm">{a.name}</code><code>{a.expr}</code></li>)}</ul>
       </div>
       <div className="panel">
         <h3 className="panel-title">Proof structure <span>SymbiYosys · smtbmc · bitwuzla</span></h3>
         <KInduction/>
+        <h4 className="sub">The program running now, against T1, T2 and T5</h4>
+        <RuntimeMonitor/>
+        <h4 className="sub">Evidence</h4>
         <ul className="tally">
-          <li><b>{formal.assertions.length}</b> assertions: {formal.theorems} theorem, {formal.lemmas} lemma — <em>PASS</em></li>
+          <li><b>{formal.assertions.length}</b> assertions pass: {formal.theorems} state the theorems, {formal.lemmas} are supporting lemmas</li>
           <li><b>{formal.covers.length}</b> covers reached at steps 5–8: the theorems are not vacuous</li>
           <li><b>{formal.controls.length}</b> negative controls: false variants of the theorems, each refuted with a counterexample</li>
           <li><b>8 / 8</b> seeded analyzer mutants detected by the test suite</li>
@@ -71,16 +72,14 @@ export function Verification() {
         </ul>
         <details><summary>Covers ({formal.covers.length})</summary><ul className="sva">{formal.covers.map(c => <li key={c.name}><code className="nm">{c.name}</code><code>{c.expr}</code></li>)}</ul></details>
         <details><summary>Negative controls ({formal.controls.length})</summary><ul className="sva">{formal.controls.map(c => <li key={c}><code className="nm">{c}</code></li>)}</ul></details>
-        <div className="badges">
-          <a href={`${REPO}/actions/workflows/morph-formal-qualification.yml?query=branch%3Acompetition%2Fmorph-x-final`}><img src={badge('morph-formal-qualification.yml')} alt="Formal qualification workflow status" height={20}/></a>
-          <a href={`${REPO}/actions/workflows/morph-engineering.yml?query=branch%3Acompetition%2Fmorph-x-final`}><img src={badge('morph-engineering.yml')} alt="Engineering workflow status" height={20}/></a>
-        </div>
+        <p className="fine">Qualified on GitHub at commit <code>{Q.commit.slice(0, 7)}</code>: <a href={`${REPO}/actions/runs/${Q.formalRun}`}>formal run {Q.formalRun}</a> and <a href={`${REPO}/actions/runs/${Q.run}`}>engineering run {Q.run}</a>,
+          all jobs passed on {Q.date}.</p>
       </div>
     </div>
     <div className="scope">
       <div><h4>Proved</h4><p>T1–T5 on <code>rtl/morph_engine_v2.sv</code> (sha256 <code>{meta.protected['rtl/morph_engine_v2.sv'].slice(0, 8)}…</code>), every program image, every input.</p></div>
       <div><h4>Tested</h4><p>Model ≡ RTL (Verilator, cycle by cycle); analyzer ≡ model; certified images on RTL and on the signed-off netlist (zero-delay gate level).</p></div>
-      <div><h4>Not covered</h4><p>Metastability, analogue pins, the trace-capture block, formal equivalence of model, RTL and netlist, and soundness of the analyzer for all programs — each certificate is checked instead.</p></div>
+      <div><h4>Not covered</h4><p>Metastability, analogue pins, the trace-capture block, formal equivalence of model, RTL and netlist, and soundness of the analyzer for all programs; each certificate is checked instead.</p></div>
     </div>
     <p className="fine">Run locally: <code>bash formal/temporal/run.sh</code>. Report: <a href={blob('FORMAL_VERIFICATION_REPORT.md')}>FORMAL_VERIFICATION_REPORT.md</a>.</p>
   </Chapter>
