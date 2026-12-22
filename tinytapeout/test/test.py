@@ -875,7 +875,7 @@ async def test_reprogram_reset_and_output_gating(dut):
 
 
 @cocotb.test()
-async def test_morph_x_capture_timestamp_and_readback(dut):
+async def test_capture_timestamp_and_readback(dut):
     await initialize(dut)
     await write_word(dut, 0, 0x0000)
     await start_program(dut, pin_value=0x00)
@@ -915,7 +915,7 @@ async def test_morph_x_capture_timestamp_and_readback(dut):
 
 
 @cocotb.test()
-async def test_morph_x_trace_overflow_and_reset(dut):
+async def test_trace_overflow_and_reset(dut):
     await initialize(dut)
     await write_word(dut, 0, 0x0000)
     await start_program(dut, pin_value=0x00)
@@ -940,9 +940,8 @@ async def test_morph_x_trace_overflow_and_reset(dut):
     status = int(dut.uo_out.value)
     assert status & 0x3F == 0, f"Reset did not clear trace: {status:02X}"
 
-# MORPH true top-level pin capture -> readback -> compiler -> replay.
-# MORPH_X_E2E_V04_BEGIN
-async def morph_x_e2e_roundtrip(dut, pin, with_noise):
+# Top-level pin capture -> readback -> compiler -> replay.
+async def run_capture_replay_roundtrip(dut, pin, with_noise):
     from trace_readback import read_capture_async
     from deterministic_replay import capture_to_ir, compile_and_verify
     from trace_decoder import decode_capture
@@ -1045,19 +1044,17 @@ async def morph_x_e2e_roundtrip(dut, pin, with_noise):
 
 
 @cocotb.test()
-async def test_morph_x_end_to_end_pin0(dut):
-    await morph_x_e2e_roundtrip(dut, pin=0, with_noise=False)
+async def test_end_to_end_pin0(dut):
+    await run_capture_replay_roundtrip(dut, pin=0, with_noise=False)
 
 
 @cocotb.test()
-async def test_morph_x_end_to_end_pin5_background_traffic(dut):
-    await morph_x_e2e_roundtrip(dut, pin=5, with_noise=True)
-# MORPH_X_E2E_V04_END
+async def test_end_to_end_pin5_background_traffic(dut):
+    await run_capture_replay_roundtrip(dut, pin=5, with_noise=True)
 
 
-# MORPH cross-pin capture-to-firmware and protocol choreography.
-# MORPH_X_MULTIPIN_V05_BEGIN
-async def morph_x_m4_observe_replay(dut, ir, words):
+# Cross-pin capture-to-firmware and protocol choreography.
+async def observe_replay(dut, ir, words):
     from cocotb.triggers import RisingEdge, Timer
 
     for addr, word in enumerate(words):
@@ -1097,7 +1094,7 @@ async def morph_x_m4_observe_replay(dut, ir, words):
 
 
 @cocotb.test()
-async def test_morph_x_m4_two_pin_real_capture_and_replay(dut):
+async def test_two_pin_real_capture_and_replay(dut):
     from trace_readback import read_capture_async
     from multi_pin_replay import capture_to_multi_ir, compile_and_verify_multi
     from trace_decoder import decode_capture
@@ -1136,12 +1133,12 @@ async def test_morph_x_m4_two_pin_real_capture_and_replay(dut):
     words = [int(w, 16) for w in generated["hex"].splitlines()]
     assert len(words) == 18
     assert int(dut.uio_oe.value) == 0
-    observed = await morph_x_m4_observe_replay(dut, ir, words)
+    observed = await observe_replay(dut, ir, words)
     dut._log.info("MORPH TOP E2E PASS pins=[0,1] captures=8 words=%d events=%s", len(words), observed)
 
 
 @cocotb.test()
-async def test_morph_x_m4_three_pin_spi_like_sequence(dut):
+async def test_three_pin_spi_like_sequence(dut):
     from multi_pin_replay import SCHEMA, compile_and_verify_multi
 
     ir = {
@@ -1158,13 +1155,11 @@ async def test_morph_x_m4_three_pin_spi_like_sequence(dut):
     words = [int(w, 16) for w in generated["hex"].splitlines()]
     assert len(words) == 19
     await initialize(dut)
-    observed = await morph_x_m4_observe_replay(dut, ir, words)
+    observed = await observe_replay(dut, ir, words)
     dut._log.info("MORPH SPI-LIKE PASS pins=[0,1,2] words=%d events=%s", len(words), observed)
-# MORPH_X_MULTIPIN_V05_END
 
-# MORPH protocol-neutral challenge, external oracle and four-line replay.
-# MORPH_X_PROTOCOL_ZERO_V06_BEGIN
-async def morph_x_m5_real_capture_challenge(dut, spec):
+# Protocol-neutral challenge, external oracle and four-line replay.
+async def run_capture_challenge(dut, spec):
     """One independent test stimulus -> real trace -> firmware -> actual uio outputs."""
     from trace_readback import read_capture_async
     from multi_pin_replay import compile_and_verify_multi
@@ -1209,7 +1204,7 @@ async def morph_x_m5_real_capture_challenge(dut, spec):
     ir = spec_to_ir(spec)
     generated = compile_and_verify_multi(ir)
     words = [int(w, 16) for w in generated["hex"].splitlines()]
-    observed = await morph_x_m4_observe_replay(dut, ir, words)
+    observed = await observe_replay(dut, ir, words)
     verdict = judge_observation(spec, make_observation(
         spec, observed, source="rtl-top", released=int(dut.uio_oe.value) == 0
     ))
@@ -1222,25 +1217,25 @@ async def morph_x_m5_real_capture_challenge(dut, spec):
 
 
 @cocotb.test()
-async def test_morph_x_m5_pulse_link_capture_oracle_replay(dut):
+async def test_pulse_link_capture_oracle_replay(dut):
     import json
     from pathlib import Path
     from waveform_challenge import validate_spec
     path = ROOT / "examples" / "pulse_link_challenge.json"
     spec = json.loads(path.read_text(encoding="utf-8"))
     validate_spec(spec)
-    await morph_x_m5_real_capture_challenge(dut, spec)
+    await run_capture_challenge(dut, spec)
 
 
 @cocotb.test()
-async def test_morph_x_m5_seeded_challenge_capture_oracle_replay(dut):
+async def test_seeded_challenge_capture_oracle_replay(dut):
     from waveform_challenge import generate_selftest_spec
     spec = generate_selftest_spec(0x5EED17)
-    await morph_x_m5_real_capture_challenge(dut, spec)
+    await run_capture_challenge(dut, spec)
 
 
 @cocotb.test()
-async def test_morph_x_m5_second_seed_direct_output_oracle(dut):
+async def test_second_seed_direct_output_oracle(dut):
     from multi_pin_replay import compile_and_verify_multi
     from waveform_challenge import (
         generate_selftest_spec, spec_to_ir, make_observation, judge_observation,
@@ -1250,10 +1245,9 @@ async def test_morph_x_m5_second_seed_direct_output_oracle(dut):
     compiled = compile_and_verify_multi(ir)
     words = [int(word, 16) for word in compiled["hex"].splitlines()]
     await initialize(dut)
-    observed = await morph_x_m4_observe_replay(dut, ir, words)
+    observed = await observe_replay(dut, ir, words)
     verdict = judge_observation(spec, make_observation(
         spec, observed, source="rtl-top", released=int(dut.uio_oe.value) == 0
     ))
     assert verdict["accepted"], verdict
     dut._log.info("SELFTEST DIRECT RTL PASS challenge=%s words=%d", spec["challenge_id"], len(words))
-# MORPH_X_PROTOCOL_ZERO_V06_END
