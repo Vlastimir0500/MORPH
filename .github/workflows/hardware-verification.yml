@@ -279,6 +279,11 @@ jobs:
   precheck:
     needs: gds
     runs-on: ubuntu-24.04
+    env:
+      # The precheck action fetches nixpkgs archives from GitHub, which can answer
+      # HTTP 429. Nix backs off exponentially between attempts; its default of 5
+      # gives up within seconds, 11 attempts wait up to about eight minutes.
+      NIX_CONFIG: download-attempts = 11
     steps:
       - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
 
