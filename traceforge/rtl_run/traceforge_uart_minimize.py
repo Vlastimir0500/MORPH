@@ -60,8 +60,8 @@ def main():
     offsets = original_offsets.copy()
     expected_shift = reverse_byte(payload)
 
-    rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-    tb = WORK / "morph_engine_v2_traceforge_tb.sv"
+    rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
+    tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
     firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 
     program = [
@@ -74,7 +74,7 @@ def main():
     compile_result = subprocess.run(
         [
             "verilator", "--binary", "--timing", "-Wno-fatal",
-            "--top-module", "morph_engine_v2_diff_tb",
+            "--top-module", "morph_temporal_engine_diff_tb",
             "--Mdir", str(build_dir), str(rtl), str(tb)
         ],
         cwd=ROOT, capture_output=True, text=True, timeout=180
@@ -84,7 +84,7 @@ def main():
             compile_result.stdout + "\n" + compile_result.stderr
         )
 
-    executable = build_dir / "Vmorph_engine_v2_diff_tb"
+    executable = build_dir / "Vmorph_temporal_engine_diff_tb"
     program_file = WORK / "morph_v2_program.hex"
     vector_file = WORK / "morph_v2_vectors.hex"
 

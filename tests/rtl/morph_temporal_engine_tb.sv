@@ -1,4 +1,4 @@
-module morph_engine_v2_tb;
+module morph_temporal_engine_tb;
 
     logic clk = 1'b0;
     logic rst_n = 1'b0;
@@ -16,7 +16,7 @@ module morph_engine_v2_tb;
 
     always #5 clk = ~clk;
 
-    morph_engine_v2 dut (
+    morph_temporal_engine dut (
         .clk(clk),
         .rst_n(rst_n),
         .program_mode(program_mode),

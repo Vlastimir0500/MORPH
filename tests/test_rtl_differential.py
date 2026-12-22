@@ -26,15 +26,15 @@ class RTLComparisonTests(unittest.TestCase):
         cls.build_dir.mkdir(parents=True, exist_ok=True)
         command = [
             "verilator", "--binary", "--timing", "-Wno-fatal",
-            "--top-module", "morph_engine_v2_diff_tb",
+            "--top-module", "morph_temporal_engine_diff_tb",
             "--Mdir", str(cls.build_dir),
-            str(ROOT / "rtl" / "morph_engine_v2.sv"),
-            str(ROOT / "tests" / "rtl" / "morph_engine_v2_diff_tb.sv"),
+            str(ROOT / "rtl" / "morph_temporal_engine.sv"),
+            str(ROOT / "tests" / "rtl" / "morph_temporal_engine_diff_tb.sv"),
         ]
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=180)
         if result.returncode != 0:
             raise RuntimeError(result.stdout + "\n" + result.stderr)
-        cls.executable = cls.build_dir / "Vmorph_engine_v2_diff_tb"
+        cls.executable = cls.build_dir / "Vmorph_temporal_engine_diff_tb"
 
     def run_diff_words(self, words, pins):
         if len(words) > 64:

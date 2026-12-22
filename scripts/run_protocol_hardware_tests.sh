@@ -16,12 +16,12 @@ if [[ "${1:-rtl}" == gl ]]; then
 fi
 cd "$(dirname "$0")/.."
 MODE="${1:-rtl}"
-FROZEN=qualification/frozen-1290ce4
+FROZEN=qualification/signed-off
 NETLIST_SHA256=b88fda85dd34690658e718e4fe4e4aa321e4fa4b7dec83d19717b4363cd9cfeb
 cd tinytapeout/test
 if [[ "$MODE" == gl ]]; then
     : "${PDK_ROOT:?set PDK_ROOT to a tree containing ihp-sg13cmos5l}"
-    gunzip -c "../../$FROZEN/tt_um_rattandeep_morph_v2.v.gz" > gate_level_netlist.v
+    gunzip -c "../../$FROZEN/tt_um_vlastimir_morph.v.gz" > gate_level_netlist.v
     echo "${NETLIST_SHA256}  gate_level_netlist.v" | sha256sum -c -
     make clean >/dev/null
     make GATES=yes COCOTB_TEST_MODULES=test_synthesized_protocols

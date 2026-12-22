@@ -43,7 +43,7 @@ def load_program(relative_path):
     return words
 
 def save_trace(filename, protocol, case_name, samples):
-    rtl_path = ROOT / "rtl" / "morph_engine_v2.sv"
+    rtl_path = ROOT / "rtl" / "morph_temporal_engine.sv"
     data = {
         "schema": "morph.protocol-trace.v0.1",
         "protocol": protocol,

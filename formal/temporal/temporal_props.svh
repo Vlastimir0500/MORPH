@@ -1,7 +1,7 @@
 // MORPH temporal theorems, checked against the protected production RTL.
 //
 // This file is textually included immediately before `endmodule` of a
-// generated proof copy of rtl/morph_engine_v2.sv (see make_proof_copy.py).
+// generated proof copy of rtl/morph_temporal_engine.sv (see make_proof_copy.py).
 // The generator verifies the protected SHA-256 first and changes nothing else,
 // so every property below speaks about the exact production state machine.
 //

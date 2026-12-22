@@ -21,9 +21,9 @@ ROOT="$(cd "$SRC/../.." && pwd)"
 cd "$ROOT"
 
 if [[ -n "${SIGNOFF_DIR:-}" ]]; then
-  GDS="$SIGNOFF_DIR/tt_submission/tt_um_rattandeep_morph_v2.gds"
-  [[ -f "$GDS" ]] || GDS="$SIGNOFF_DIR/tt_submission/tt_submission/tt_um_rattandeep_morph_v2.gds"
-  DEF="$SIGNOFF_DIR/GDS_logs/runs/wokwi/final/def/tt_um_rattandeep_morph_v2.def"
+  GDS="$SIGNOFF_DIR/tt_submission/tt_um_vlastimir_morph.gds"
+  [[ -f "$GDS" ]] || GDS="$SIGNOFF_DIR/tt_submission/tt_submission/tt_um_vlastimir_morph.gds"
+  DEF="$SIGNOFF_DIR/GDS_logs/runs/wokwi/final/def/tt_um_vlastimir_morph.def"
   echo "a85915640317aead01dbcda21f2c18d78eb1dd15183448c4cbfebee5ca0581dd  $GDS" | sha256sum -c -
   python3 "$SRC/extract_physical.py" --def "$DEF" --lef "${STDCELL_LEF:?set STDCELL_LEF}"
   QT_QPA_PLATFORM=offscreen klayout -zz -rd gds="$GDS" -rd out=build/assets/gds -r "$SRC/render_gds_masks.py"

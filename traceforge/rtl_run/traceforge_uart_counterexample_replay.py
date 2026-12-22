@@ -48,9 +48,9 @@ def main():
     expected_byte = int(source["minimized"]["expected_shift_register"], 16)
     original_rtl_hash = source["source_hashes"]["production_rtl_sha256"]
 
-    rtl = ROOT / "rtl" / "morph_engine_v2.sv"
+    rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
     firmware = ROOT / "protocols" / "uart_rx_a6.hex"
-    tb = WORK / "morph_engine_v2_traceforge_tb.sv"
+    tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
 
     current_rtl_hash = digest(rtl)
     if current_rtl_hash != original_rtl_hash:
@@ -86,7 +86,7 @@ def main():
     build = subprocess.run(
         [
             "verilator", "--binary", "--timing", "-Wno-fatal",
-            "--top-module", "morph_engine_v2_diff_tb",
+            "--top-module", "morph_temporal_engine_diff_tb",
             "--Mdir", str(build_dir), str(rtl), str(tb)
         ],
         cwd=ROOT, capture_output=True, text=True, timeout=180
@@ -113,7 +113,7 @@ def main():
         for pin in pins
     )
 
-    executable = build_dir / "Vmorph_engine_v2_diff_tb"
+    executable = build_dir / "Vmorph_temporal_engine_diff_tb"
     run = subprocess.run(
         [str(executable), f"+N={len(pins)}"],
         cwd=ROOT, capture_output=True, text=True, timeout=120

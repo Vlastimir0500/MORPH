@@ -140,8 +140,8 @@ class Qualification:
         if missing:
             raise RuntimeError("Missing SDC source files: " + ", ".join(missing))
 
-        production = self.root / "rtl" / "morph_engine_v2.sv"
-        tt_mirror = src_dir / "morph_engine.sv"
+        production = self.root / "rtl" / "morph_temporal_engine.sv"
+        tt_mirror = src_dir / "morph_temporal_engine.sv"
         if not production.is_file() or not tt_mirror.is_file():
             raise RuntimeError("Production RTL or TinyTapeout RTL mirror is missing")
         if production.read_bytes() != tt_mirror.read_bytes():
@@ -230,8 +230,8 @@ class Qualification:
     def yosys_and_cdc(self) -> dict[str, Any]:
         if shutil.which("yosys") is None:
             raise BlockedStage("Yosys is not installed or not on PATH")
-        rtl = self.root / "rtl" / "morph_engine_v2.sv"
-        mirror = self.root / "tinytapeout" / "src" / "morph_engine.sv"
+        rtl = self.root / "rtl" / "morph_temporal_engine.sv"
+        mirror = self.root / "tinytapeout" / "src" / "morph_temporal_engine.sv"
         if not rtl.is_file() or not mirror.is_file():
             raise RuntimeError("Production RTL or TinyTapeout RTL mirror is missing")
         source = rtl.read_text(encoding="utf-8")
@@ -258,13 +258,13 @@ class Qualification:
         if pin_in_lines != ["pin_sync_1 <= pin_in;"]:
             raise RuntimeError("Unexpected direct pin_in use outside synchronizer stage 1: " + repr(pin_in_lines))
 
-        netlist = self.build_dir / "morph_engine_v2.precdc.json"
+        netlist = self.build_dir / "morph_temporal_engine.precdc.json"
         yosys_script = (
             f"read_verilog -sv {rtl}; "
-            "hierarchy -check -top morph_engine_v2; "
+            "hierarchy -check -top morph_temporal_engine; "
             "proc; opt; "
             f"write_json {netlist}; "
-            "synth -top morph_engine_v2 -flatten; "
+            "synth -top morph_temporal_engine -flatten; "
             "check -assert; stat"
         )
         details = self.command("yosys-synthesis-cdc", ["yosys", "-p", yosys_script])
@@ -272,9 +272,9 @@ class Qualification:
             raise RuntimeError("Yosys completed but pre-CDC netlist JSON was not emitted")
 
         design = json.loads(netlist.read_text(encoding="utf-8"))
-        module = design.get("modules", {}).get("morph_engine_v2")
+        module = design.get("modules", {}).get("morph_temporal_engine")
         if module is None:
-            raise RuntimeError("Yosys JSON does not contain morph_engine_v2")
+            raise RuntimeError("Yosys JSON does not contain morph_temporal_engine")
         ports = module.get("ports", {})
         nets = module.get("netnames", {})
         cells = module.get("cells", {})
@@ -601,9 +601,9 @@ class Qualification:
 
 def locate_root(start: Path) -> Path:
     for candidate in (start, *start.parents):
-        if (candidate / "rtl" / "morph_engine_v2.sv").is_file() and (candidate / "tests").is_dir():
+        if (candidate / "rtl" / "morph_temporal_engine.sv").is_file() and (candidate / "tests").is_dir():
             return candidate
-    raise SystemExit("Could not locate MORPH repository root (expected rtl/morph_engine_v2.sv and tests/)")
+    raise SystemExit("Could not locate MORPH repository root (expected rtl/morph_temporal_engine.sv and tests/)")
 
 
 def parse_args() -> argparse.Namespace:

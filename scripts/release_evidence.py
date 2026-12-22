@@ -20,7 +20,7 @@ import zipfile
 
 REPO = "Vlastimir0500/MORPH"
 BASELINE = {
-    "rtl/morph_engine_v2.sv": "ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98",
+    "rtl/morph_temporal_engine.sv": "a867c2b5865f126659ecd20854548e9b1029313295b11a7fa6c0d55176d68a2e",
     "protocols/uart_rx_a6.hex": "5a61cb59f5ccfabe6c10e92fc70b94a8bf3da34a136b76e1cc6e07adecb2ac5a",
 }
 ENGINEERING_JOBS = (
@@ -29,7 +29,7 @@ ENGINEERING_JOBS = (
 )
 FORMAL_JOBS = ("formal-qualification",)
 REQUIRED_CORE = (
-    "rtl/morph_engine_v2.sv", "tinytapeout/src/morph_engine.sv",
+    "rtl/morph_temporal_engine.sv", "tinytapeout/src/morph_temporal_engine.sv",
     "tinytapeout/src/morph_x_trace_capture.sv",
     "tinytapeout/src/project.v",
     "tinytapeout/test/test.py",
@@ -118,8 +118,8 @@ def check_sources(root: Path) -> list[dict]:
         p = root / rel
         actual = sha256_file(p) if p.is_file() else "MISSING"
         check("frozen_sha256:" + rel, actual == expected, f"actual={actual}")
-    rtl = root / "rtl/morph_engine_v2.sv"
-    mirror = root / "tinytapeout/src/morph_engine.sv"
+    rtl = root / "rtl/morph_temporal_engine.sv"
+    mirror = root / "tinytapeout/src/morph_temporal_engine.sv"
     check("engine_mirror_matches", rtl.is_file() and mirror.is_file() and rtl.read_bytes() == mirror.read_bytes())
     try:
         cfg = json.loads((root / "tinytapeout/src/config.json").read_text())
@@ -129,7 +129,7 @@ def check_sources(root: Path) -> list[dict]:
     else:
         check("valid_ihp_config_json", True)
     expected_config = {
-        "DESIGN_NAME": "tt_um_rattandeep_morph_v2",
+        "DESIGN_NAME": "tt_um_vlastimir_morph",
         "CLOCK_PERIOD": 20,
         "CTS_SINK_CLUSTERING_SIZE": 4,
         "CTS_DISTANCE_BETWEEN_BUFFERS": 36,
@@ -147,7 +147,7 @@ def check_sources(root: Path) -> list[dict]:
     info = info_path.read_text() if info_path.is_file() else ""
     section = re.search(r"(?m)^\s*source_files\s*:\s*\n((?:\s+-[^\n]*\n)+)", info)
     listed = re.findall(r"^\s*-\s*['\"]?([\w.-]+)", section.group(1), flags=re.M) if section else []
-    for name in ("project.v", "morph_engine.sv", "morph_x_trace_capture.sv"):
+    for name in ("project.v", "morph_temporal_engine.sv", "morph_x_trace_capture.sv"):
         check("tt_info_source:" + name, name in listed, f"source_files={listed}")
 
     mk_path = root / "tinytapeout/test/Makefile"

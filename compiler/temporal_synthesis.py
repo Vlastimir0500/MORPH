@@ -137,7 +137,7 @@ class Affine:
 
 
 # ---------------------------------------------------------------------------
-# Instruction decoding (mirrors docs/instruction-set.md and rtl/morph_engine_v2.sv)
+# Instruction decoding (mirrors docs/instruction-set.md and rtl/morph_temporal_engine.sv)
 # ---------------------------------------------------------------------------
 
 

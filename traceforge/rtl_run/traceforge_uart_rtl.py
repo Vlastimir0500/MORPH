@@ -88,8 +88,8 @@ def main():
     if not verilator:
         raise RuntimeError("verilator was not found after loading the tool environment")
 
-    rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-    tb = WORK / "morph_engine_v2_traceforge_tb.sv"
+    rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
+    tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
     firmware = ROOT / "protocols" / "uart_rx_a6.hex"
     program = [
         int(line.strip(), 16)
@@ -103,7 +103,7 @@ def main():
     build_dir.mkdir(parents=True, exist_ok=True)
     command = [
         verilator, "--binary", "--timing", "-Wno-fatal",
-        "--top-module", "morph_engine_v2_diff_tb",
+        "--top-module", "morph_temporal_engine_diff_tb",
         "--Mdir", str(build_dir),
         str(rtl),
         str(tb),
@@ -116,7 +116,7 @@ def main():
             "Verilator build failed.\n" + compilation.stdout + "\n" + compilation.stderr
         )
 
-    executable = build_dir / "Vmorph_engine_v2_diff_tb"
+    executable = build_dir / "Vmorph_temporal_engine_diff_tb"
     valid = build_frame(PAYLOAD)
     cases = [
         ("valid_a6", valid, True),
@@ -240,7 +240,7 @@ def main():
     lines = [
         "# TRACEFORGE v0.2 — UART RX RTL Report",
         "",
-        "- Design: `morph_engine_v2`",
+        "- Design: `morph_temporal_engine`",
         "- Reference: `MorphISAModel`",
         "- Payload: `0xA6`",
         "- Comparison: cycle-by-cycle state, PC, instruction, pin outputs, shift register, wait counter, timeout and fault",
@@ -290,7 +290,7 @@ def main():
 
 
 def source_testbench_path():
-    return ROOT / "tests" / "rtl" / "morph_engine_v2_diff_tb.sv"
+    return ROOT / "tests" / "rtl" / "morph_temporal_engine_diff_tb.sv"
 
 
 if __name__ == "__main__":

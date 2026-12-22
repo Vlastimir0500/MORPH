@@ -6,10 +6,10 @@ timeout 300
 abc pdr
 
 [script]
-read -formal -sv morph_engine_v2.sv morph_formal_fault.sv
+read -formal -sv morph_temporal_engine.sv morph_formal_fault.sv
 prep -top morph_formal_fault -flatten
 chformal -lower
 
 [files]
-rtl/morph_engine_v2.sv
+rtl/morph_temporal_engine.sv
 formal/safety/morph_formal_fault.sv

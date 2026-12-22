@@ -1,4 +1,4 @@
-module morph_engine_v2 (
+module morph_temporal_engine (
     input logic clk,
     input logic rst_n,
     input logic program_mode,

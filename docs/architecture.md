@@ -20,7 +20,7 @@ MORPH is a programmable temporal hardware architecture: its programs state when 
 
 | Module | File | Role |
 |:--|:--|:--|
-| Protocol engine | [`rtl/morph_engine_v2.sv`](../rtl/morph_engine_v2.sv) | Program memory, sequencer, timing, pins, faults |
+| Protocol engine | [`rtl/morph_temporal_engine.sv`](../rtl/morph_temporal_engine.sv) | Program memory, sequencer, timing, pins, faults |
 | Trace capture | [`tinytapeout/src/morph_x_trace_capture.sv`](../tinytapeout/src/morph_x_trace_capture.sv) | Timestamped record of input transitions |
 | Top level | [`tinytapeout/src/project.v`](../tinytapeout/src/project.v) | Tiny Tapeout pin mapping and output gating |
 
@@ -86,4 +86,4 @@ Output enables are gated by `ena`, `rst_n` and run mode, so the pins cannot be d
 
 ## Names
 
-The engine module is `morph_engine_v2` and the top level is `tt_um_rattandeep_morph_v2`. The second-generation instruction set is called V2 where it must be told apart from the earlier single-pin architecture in [`prototype/`](../prototype/). These names appear in the signed-off netlist and layout, so they are kept unchanged.
+The engine module is `morph_temporal_engine` and the top level is `tt_um_vlastimir_morph`. The second-generation instruction set is called V2 where it must be told apart from the earlier single-pin architecture in [`prototype/`](../prototype/). These names appear in the signed-off netlist and layout, so they are kept unchanged.

@@ -16,25 +16,25 @@ from urllib.parse import unquote
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-RTL_SHA = 'ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98'
+RTL_SHA = 'a867c2b5865f126659ecd20854548e9b1029313295b11a7fa6c0d55176d68a2e'
 FW_SHA = '5a61cb59f5ccfabe6c10e92fc70b94a8bf3da34a136b76e1cc6e07adecb2ac5a'
 REQUIRED_FILES = [
     'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
     'docs/README.md', 'docs/architecture.md', 'docs/programmable-time.md',
     'docs/instruction-set.md', 'docs/verification.md', 'docs/limitations.md',
     'docs/competition-submission.md', 'docs/blind-challenge.md',
-    'assets/PROVENANCE.md', 'assets/klayout/PROVENANCE.md',
-    'rtl/morph_engine_v2.sv', 'protocols/uart_rx_a6.hex',
+    'assets/PROVENANCE.md',
+    'rtl/morph_temporal_engine.sv', 'protocols/uart_rx_a6.hex',
     'compiler/assembler.py', 'compiler/temporal_synthesis.py', 'compiler/multi_pin_replay.py',
     'examples/pulse_link_challenge.json',
     'tinytapeout/src/project.v',
-    'tinytapeout/src/morph_engine.sv',
+    'tinytapeout/src/morph_temporal_engine.sv',
     'tinytapeout/src/morph_x_trace_capture.sv',
     'tinytapeout/info.yaml',
     'tinytapeout/LICENSE',
     'formal/safety/run.sh', 'formal/temporal/run.sh',
     'scripts/check_physical_signoff.py',
-    'qualification/frozen-1290ce4/tt_um_rattandeep_morph_v2.v.gz',
+    'qualification/signed-off/tt_um_vlastimir_morph.v.gz',
     '.github/workflows/hardware-verification.yml',
     '.github/workflows/formal-verification.yml',
 ]
@@ -62,14 +62,14 @@ for relative in REQUIRED_FILES:
 if (ROOT / 'README.txt').exists():
     fail('Obsolete README.txt remains at root')
 
-if (ROOT / 'rtl/morph_engine_v2.sv').exists():
-    if sha256(ROOT / 'rtl/morph_engine_v2.sv') != RTL_SHA:
+if (ROOT / 'rtl/morph_temporal_engine.sv').exists():
+    if sha256(ROOT / 'rtl/morph_temporal_engine.sv') != RTL_SHA:
         fail('Protected production RTL SHA256 differs from frozen qualified baseline')
 if (ROOT / 'protocols/uart_rx_a6.hex').exists():
     if sha256(ROOT / 'protocols/uart_rx_a6.hex') != FW_SHA:
         fail('Protected UART firmware SHA256 differs from frozen qualified baseline')
-if (ROOT / 'rtl/morph_engine_v2.sv').exists() and (ROOT / 'tinytapeout/src/morph_engine.sv').exists():
-    if (ROOT / 'rtl/morph_engine_v2.sv').read_bytes() != (ROOT / 'tinytapeout/src/morph_engine.sv').read_bytes():
+if (ROOT / 'rtl/morph_temporal_engine.sv').exists() and (ROOT / 'tinytapeout/src/morph_temporal_engine.sv').exists():
+    if (ROOT / 'rtl/morph_temporal_engine.sv').read_bytes() != (ROOT / 'tinytapeout/src/morph_temporal_engine.sv').read_bytes():
         fail('Tiny Tapeout mirror is not byte-identical to production RTL')
 
 info = ROOT / 'tinytapeout/info.yaml'

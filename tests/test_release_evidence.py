@@ -31,7 +31,7 @@ def good_jobs(names):
     ("tests/__pycache__/a.pyc", "generated_artifact_review"),
     ("reports/trace.vcd", "generated_artifact_review"),
     ("compiler/waveform_challenge.py", "active_or_unclassified_keep"),
-    ("tinytapeout/src/morph_engine.sv", "active_or_unclassified_keep"),
+    ("tinytapeout/src/morph_temporal_engine.sv", "active_or_unclassified_keep"),
 ])
 def test_classification_is_review_only(path, expected):
     assert evidence.classify_path(path) == expected

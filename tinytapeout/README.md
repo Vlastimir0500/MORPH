@@ -6,7 +6,7 @@ This directory contains the design submitted to the Tiny Tapeout flow for IHP SG
 |:--|:--|
 | [`info.yaml`](info.yaml) | Project metadata, pinout, tile size (8×4) and clock (50 MHz) |
 | [`src/project.v`](src/project.v) | Top level and pin mapping |
-| [`src/morph_engine.sv`](src/morph_engine.sv) | Protocol engine, identical to [`rtl/morph_engine_v2.sv`](../rtl/morph_engine_v2.sv) |
+| [`src/morph_temporal_engine.sv`](src/morph_temporal_engine.sv) | Protocol engine, identical to [`rtl/morph_temporal_engine.sv`](../rtl/morph_temporal_engine.sv) |
 | [`src/morph_x_trace_capture.sv`](src/morph_x_trace_capture.sv) | Input trace capture |
 | [`src/config.json`](src/config.json), `src/*.sdc` | Physical design configuration and timing constraints |
 | [`docs/info.md`](docs/info.md) | Project datasheet |

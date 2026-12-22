@@ -38,10 +38,10 @@ BUILD_DIR = RUN_DIR / "obj_dir"
 BUILD_DIR.mkdir()
 PROGRAM_FILE = RUN_DIR / "morph_v2_program.hex"
 VECTOR_FILE = RUN_DIR / "morph_v2_vectors.hex"
-ISOLATED_TB = RUN_DIR / "morph_engine_v2_traceforge_tb.sv"
+ISOLATED_TB = RUN_DIR / "morph_temporal_engine_traceforge_tb.sv"
 
-rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-source_tb = WORK / "morph_engine_v2_traceforge_tb.sv"
+rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
+source_tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
 firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 minimized_report_path = REPORTS / "uart_rx_minimized_counterexample.json"
 minimized_vector_path = REPORTS / "uart_rx_minimized_counterexample_vectors.hex"
@@ -83,13 +83,13 @@ ISOLATED_TB.write_text(source)
 verilator = shutil.which("verilator")
 if not verilator:
     raise RuntimeError("verilator not found after activating OSS CAD Suite")
-compile_cmd = [verilator, "--binary", "--timing", "-Wno-fatal", "--top-module", "morph_engine_v2_diff_tb", "--Mdir", str(BUILD_DIR), str(rtl), str(ISOLATED_TB)]
+compile_cmd = [verilator, "--binary", "--timing", "-Wno-fatal", "--top-module", "morph_temporal_engine_diff_tb", "--Mdir", str(BUILD_DIR), str(rtl), str(ISOLATED_TB)]
 compile_result = subprocess.run(compile_cmd, cwd=ROOT, capture_output=True, text=True, timeout=240)
 (RUN_DIR / "verilator_build.stdout.log").write_text(compile_result.stdout)
 (RUN_DIR / "verilator_build.stderr.log").write_text(compile_result.stderr)
 if compile_result.returncode:
     raise RuntimeError("Isolated Verilator compilation failed; see run-directory build logs")
-executable = BUILD_DIR / "Vmorph_engine_v2_diff_tb"
+executable = BUILD_DIR / "Vmorph_temporal_engine_diff_tb"
 if not executable.is_file():
     raise RuntimeError(f"Compiled executable is missing: {executable}")
 

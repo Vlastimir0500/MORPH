@@ -24,12 +24,12 @@
   "FP_PDN_MULTILAYER": 0,
   "MAGIC_DEF_LABELS": 0,
   "MAGIC_WRITE_LEF_PINONLY": 1,
-  "DESIGN_NAME": "tt_um_rattandeep_morph_v2",
+  "DESIGN_NAME": "tt_um_vlastimir_morph",
   "PNR_SDC_FILE": "dir::morph_pnr.sdc",
   "SIGNOFF_SDC_FILE": "dir::morph_signoff.sdc",
   "VERILOG_FILES": [
     "dir::project.v",
-    "dir::morph_engine.sv"
+    "dir::morph_temporal_engine.sv"
   ],
   "GRT_ANTENNA_REPAIR_MARGIN": 0,
   "RUN_POST_GRT_DESIGN_REPAIR": true,

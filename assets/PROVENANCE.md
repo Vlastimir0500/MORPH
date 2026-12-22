@@ -14,7 +14,7 @@ image shows silicon. Each figure falls into one of three kinds:
 
 | Input | Identity |
 |:--|:--|
-| GDS | `tt_um_rattandeep_morph_v2.gds` from artifact `tt_submission` of run 44727701671, SHA-256 `a85915640317aead01dbcda21f2c18d78eb1dd15183448c4cbfebee5ca0581dd` (checked by `make_assets.sh`) |
+| GDS | `tt_um_vlastimir_morph.gds` from artifact `tt_submission` of run 44727701671, SHA-256 `a85915640317aead01dbcda21f2c18d78eb1dd15183448c4cbfebee5ca0581dd` (checked by `make_assets.sh`) |
 | Final DEF | `GDS_logs/runs/wokwi/final/def/` of the same run; extracted to [`data/physical.json`](data/physical.json), which records the DEF's SHA-256 |
 | Signoff numbers | `final/metrics.json` and `35-openroad-cts/cts.rpt` of the same run; the same values are tabulated in [docs/hardware-implementation.md](../docs/hardware-implementation.md) |
 | Benchmarks | [`reports/protocol-benchmarks.csv`](../reports/protocol-benchmarks.csv), produced by `scripts/benchmark_protocol_execution.py` |

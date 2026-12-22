@@ -52,8 +52,8 @@ depth 12
 smtbmc bitwuzla
 
 [script]
-read -formal -sv -D FORMAL morph_engine_v2_proof.sv
-prep -top morph_engine_v2
+read -formal -sv -D FORMAL morph_temporal_engine_proof.sv
+prep -top morph_temporal_engine
 chformal -lower
 
 [files]
@@ -63,7 +63,7 @@ chformal -lower
 
 
 def main():
-    src = ROOT / "build/formal/temporal_src/morph_engine_v2_proof.sv"
+    src = ROOT / "build/formal/temporal_src/morph_temporal_engine_proof.sv"
     if not src.exists():
         subprocess.run([sys.executable, str(ROOT / "formal/temporal/make_proof_copy.py"),
                         str(src.parent)], check=True)

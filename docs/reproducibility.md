@@ -51,7 +51,7 @@ synthesizer: INFEASIBLE - no integer WAIT assignment satisfies the timing window
 
 | File | SHA-256 |
 |:--|:--|
-| `rtl/morph_engine_v2.sv` | `ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98` |
+| `rtl/morph_temporal_engine.sv` | `a867c2b5865f126659ecd20854548e9b1029313295b11a7fa6c0d55176d68a2e` |
 | `protocols/uart_rx_a6.hex` | `5a61cb59f5ccfabe6c10e92fc70b94a8bf3da34a136b76e1cc6e07adecb2ac5a` |
 | Signed-off netlist, uncompressed | `b88fda85dd34690658e718e4fe4e4aa321e4fa4b7dec83d19717b4363cd9cfeb` |
 

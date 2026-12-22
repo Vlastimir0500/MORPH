@@ -14,7 +14,7 @@ module morph_formal_fault (
     wire timed_out;
     wire fault;
 
-    morph_engine_v2 dut (
+    morph_temporal_engine dut (
         .clk(clk),
         .rst_n(rst_n),
         .program_mode(program_mode),

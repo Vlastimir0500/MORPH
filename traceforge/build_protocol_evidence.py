@@ -92,8 +92,8 @@ def main():
 
     test_path = ROOT / "tinytapeout/test/test.py"
     wrapper_path = ROOT / "tinytapeout/src/project.v"
-    tt_engine_path = ROOT / "tinytapeout/src/morph_engine.sv"
-    production_rtl_path = ROOT / "rtl/morph_engine_v2.sv"
+    tt_engine_path = ROOT / "tinytapeout/src/morph_temporal_engine.sv"
+    production_rtl_path = ROOT / "rtl/morph_temporal_engine.sv"
     test_source = test_path.read_text(encoding="utf-8")
     functions = read_test_functions(test_source)
 

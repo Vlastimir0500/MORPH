@@ -33,9 +33,9 @@ jobs:
 
       - name: Verify protected baseline and source mirror
         run: |
-          echo "ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98  rtl/morph_engine_v2.sv" | sha256sum -c -
+          echo "a867c2b5865f126659ecd20854548e9b1029313295b11a7fa6c0d55176d68a2e  rtl/morph_temporal_engine.sv" | sha256sum -c -
           echo "5a61cb59f5ccfabe6c10e92fc70b94a8bf3da34a136b76e1cc6e07adecb2ac5a  protocols/uart_rx_a6.hex" | sha256sum -c -
-          cmp rtl/morph_engine_v2.sv tinytapeout/src/morph_engine.sv
+          cmp rtl/morph_temporal_engine.sv tinytapeout/src/morph_temporal_engine.sv
 
       - name: Check the temporal contract and emit evidence
         run: python compiler/timing_contract.py protocols/edge_timed_release.contract.json -o build/edge_timed_release.contract-report.json -a build/edge_timed_release.generated.morph
@@ -75,14 +75,14 @@ jobs:
         run: |
           mkdir -p build
           set -o pipefail
-          yosys -p 'read_verilog -sv rtl/morph_engine_v2.sv; hierarchy -check -top morph_engine_v2; proc; opt; check -assert; synth -top morph_engine_v2 -flatten; check -assert; stat' 2>&1 | tee build/morph_engine_v2_yosys.log
+          yosys -p 'read_verilog -sv rtl/morph_temporal_engine.sv; hierarchy -check -top morph_temporal_engine; proc; opt; check -assert; synth -top morph_temporal_engine -flatten; check -assert; stat' 2>&1 | tee build/morph_temporal_engine_yosys.log
 
       - name: Publish synthesis log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: morph-engine-synthesis
-          path: build/morph_engine_v2_yosys.log
+          path: build/morph_temporal_engine_yosys.log
           if-no-files-found: warn
 
       - name: Publish temporal contract evidence
@@ -164,7 +164,7 @@ jobs:
           cp -a tinytapeout/docs/. docs/
           cp tinytapeout/info.yaml info.yaml
           cp tinytapeout/LICENSE LICENSE
-          cmp rtl/morph_engine_v2.sv src/morph_engine.sv
+          cmp rtl/morph_temporal_engine.sv src/morph_temporal_engine.sv
 
       - uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
@@ -315,7 +315,7 @@ jobs:
           test -f test/requirements.txt
           test -f test/tb.v
           test -f test/test.py
-          cmp rtl/morph_engine_v2.sv src/morph_engine.sv
+          cmp rtl/morph_temporal_engine.sv src/morph_temporal_engine.sv
 
       - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
 

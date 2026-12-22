@@ -1,4 +1,4 @@
-module morph_engine_v2_diff_tb;
+module morph_temporal_engine_diff_tb;
 
     logic clk = 1'b0;
     logic rst_n = 1'b1;
@@ -14,14 +14,14 @@ module morph_engine_v2_diff_tb;
     logic timed_out;
     logic fault;
     logic [15:0] program_image [0:63];
-    logic [7:0] pin_vectors [0:8191];
+    logic [7:0] pin_vectors [0:1023];
     integer n = 0;
     integer i;
     integer trace_index = 0;
 
     always #5 clk = ~clk;
 
-    morph_engine_v2 dut (
+    morph_temporal_engine dut (
         .clk(clk),
         .rst_n(rst_n),
         .program_mode(program_mode),
@@ -57,8 +57,8 @@ module morph_engine_v2_diff_tb;
         if (!$value$plusargs("N=%d", n))
             $fatal(1, "Missing +N=<count>");
 
-        $readmemh("traceforge/rtl_run/morph_v2_program.hex", program_image);
-        $readmemh("traceforge/rtl_run/morph_v2_vectors.hex", pin_vectors);
+        $readmemh("build/morph_v2_program.hex", program_image);
+        $readmemh("build/morph_v2_vectors.hex", pin_vectors);
 
         program_mode = 1'b1;
         for (i = 0; i < 64; i = i + 1) begin

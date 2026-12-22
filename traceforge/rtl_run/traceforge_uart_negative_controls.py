@@ -15,7 +15,7 @@ MATRIX_PATH = REPORT_DIR / "uart_rx_payload_timing_matrix.json"
 TIMING_AUDIT_PATH = REPORT_DIR / "uart_rx_contract_audit.json"
 REPLAY_PATH = REPORT_DIR / "uart_rx_counterexample_replay_report.json"
 EVIDENCE_AUDIT_PATH = REPORT_DIR / "uart_rx_evidence_v0_1.audit.json"
-RTL_PATH = ROOT / "rtl" / "morph_engine_v2.sv"
+RTL_PATH = ROOT / "rtl" / "morph_temporal_engine.sv"
 OUT_JSON = REPORT_DIR / "uart_negative_controls_v0.1.json"
 OUT_MD = REPORT_DIR / "uart_negative_controls_v0.1.md"
 

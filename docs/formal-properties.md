@@ -5,7 +5,7 @@ This document covers the proofs on the production RTL: what is proved, how, and 
 ## 1. Subject under proof
 
 Every proof is about the **unmodified production engine**
-`rtl/morph_engine_v2.sv` (sha256 `ebaad3f7…0895de98`, protected).
+`rtl/morph_temporal_engine.sv` (sha256 `ebaad3f7…0895de98`, protected).
 `formal/temporal/make_proof_copy.py` checks that hash, then writes a copy into
 `build/` with a single `` `include "temporal_props.svh" `` before
 `endmodule`. The include contains only monitor registers, `assert`, `assume`

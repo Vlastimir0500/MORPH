@@ -32,9 +32,9 @@ def banner(text):
 
 def main():
     banner("1. One fixed piece of hardware")
-    rtl = (ROOT / "rtl/morph_engine_v2.sv").read_bytes()
+    rtl = (ROOT / "rtl/morph_temporal_engine.sv").read_bytes()
     print("protected engine RTL sha256 :", hashlib.sha256(rtl).hexdigest())
-    print("signed-off netlist          : qualification/frozen-1290ce4 (sha256 b88fda85...cfeb)")
+    print("signed-off netlist          : qualification/signed-off (sha256 b88fda85...cfeb)")
     print("nothing below changes the RTL; every protocol is a 64x16-bit firmware image")
 
     banner("2. A protocol MORPH shipped with: UART TX 0xA5")

@@ -1,6 +1,6 @@
 `default_nettype none
 
-module tt_um_rattandeep_morph_v2 (
+module tt_um_vlastimir_morph (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
     input  wire [7:0] uio_in,
@@ -22,7 +22,7 @@ module tt_um_rattandeep_morph_v2 (
     wire engine_timed_out;
     wire engine_fault;
 
-    morph_engine_v2 engine (
+    morph_temporal_engine engine (
         .clk(clk),
         .rst_n(rst_n),
         .program_mode(program_mode),

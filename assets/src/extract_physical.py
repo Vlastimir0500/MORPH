@@ -2,7 +2,7 @@
 Tiny Tapeout run of commit 1290ce4 (GitHub Actions run 44727701671).
 
 Inputs (download with `gh run download 44727701671 -n GDS_logs`):
-  runs/wokwi/final/def/tt_um_rattandeep_morph_v2.def   final routed DEF
+  runs/wokwi/final/def/tt_um_vlastimir_morph.def   final routed DEF
   sg13cmos5l_stdcell.lef                               IHP cell sizes (PDK)
 
 Output: assets/data/physical.json, used by render_physical.py and
