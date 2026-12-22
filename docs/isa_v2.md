@@ -9,7 +9,12 @@ This document defines the canonical 16-bit instruction encodings implemented by 
 - Data pins: 8 digital pins, numbered 0 through 7.
 - Opcode: `word[15:12]`.
 - Unless an instruction assigns a meaning to a bit, that bit is reserved and **must be zero**.
-- An instruction with a nonzero reserved bit, an invalid pin selector, an invalid loop encoding, or an unsupported opcode faults. A fault sets `fault`, clears all output enables (`pin_oe = 0`), and enters the terminal HALT state. The `pin_out` data register is not required to clear because its pins are disabled.
+- An instruction with a nonzero reserved bit, an invalid pin selector, an invalid loop encoding, or an unsupported opcode faults. A fault:
+  - sets `fault`;
+  - clears all output enables (`pin_oe = 0`); and
+  - enters the terminal HALT state.
+
+  The `pin_out` data register is not required to clear because its pins are disabled.
 
 The assembler validates static branch targets against the emitted program image. The hardware has a fixed 64-word memory and does not receive the emitted program length as an input; `BRANCH` and `BRANCH_SAMPLE` therefore use their six-bit target directly. Firmware/image validation must ensure those targets identify intended instructions.
 
