@@ -80,7 +80,7 @@ def architecture():
             "Left: host software that can change after tape-out. Right: the blocks of the signed-off "
             "Tiny Tapeout design with flip-flop counts from the final DEF. Arrows show the program image "
             "entering through the programming port and capture records leaving through the trace readout.")
-    s.frame("Architecture", "Software decides the protocol; the frozen silicon executes it with a proved timing model")
+    s.frame("Architecture", "Software decides the protocol; fixed hardware executes it with a proved timing model")
 
     # host side
     s.rect(28, 96, 380, 676, fill=PANEL, stroke=VIOLET, sw=1.2, rx=12, extra='stroke-dasharray="6 5"')
