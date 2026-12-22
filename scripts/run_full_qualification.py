@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified MORPH V2 engineering qualification runner.
+"""Unified MORPH engineering qualification runner.
 
 Run from any directory inside the MORPH checkout:
   python3 scripts/run_full_qualification.py --github-run-id <GDS workflow run id>
@@ -115,7 +115,7 @@ class Qualification:
         return details
 
     def configuration_gate(self) -> dict[str, Any]:
-        config_path = self.root / "tinytapeout-template-v2" / "src" / "config.json"
+        config_path = self.root / "tinytapeout" / "src" / "config.json"
         if not config_path.is_file():
             raise RuntimeError(f"Missing configuration: {config_path}")
         config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -140,8 +140,8 @@ class Qualification:
         if missing:
             raise RuntimeError("Missing SDC source files: " + ", ".join(missing))
 
-        production = self.root / "rtl" / "morph_engine_v2.sv"
-        tt_mirror = src_dir / "morph_engine.sv"
+        production = self.root / "rtl" / "morph_temporal_engine.sv"
+        tt_mirror = src_dir / "morph_temporal_engine.sv"
         if not production.is_file() or not tt_mirror.is_file():
             raise RuntimeError("Production RTL or TinyTapeout RTL mirror is missing")
         if production.read_bytes() != tt_mirror.read_bytes():
@@ -173,15 +173,15 @@ class Qualification:
         }
 
     def contract_gate(self) -> dict[str, Any]:
-        contract = self.root / "protocols" / "v2_edge_timed_release.contract.json"
+        contract = self.root / "protocols" / "edge_timed_release.contract.json"
         if not contract.is_file():
-            raise RuntimeError(f"Missing V2 contract: {contract}")
-        report = self.build_dir / "v2_edge_timed_release.contract-report.json"
-        assembly = self.build_dir / "v2_edge_timed_release.generated.morph"
+            raise RuntimeError(f"Missing contract: {contract}")
+        report = self.build_dir / "edge_timed_release.contract-report.json"
+        assembly = self.build_dir / "edge_timed_release.generated.morph"
         details = self.command(
             "contract",
             [
-                str(self.python), "compiler/morph_contract_v2.py", str(contract.relative_to(self.root)),
+                str(self.python), "compiler/timing_contract.py", str(contract.relative_to(self.root)),
                 "-o", str(report.relative_to(self.root)),
                 "-a", str(assembly.relative_to(self.root)),
             ],
@@ -190,17 +190,17 @@ class Qualification:
             raise RuntimeError("Contract compiler returned success but emitted no report")
         payload = json.loads(report.read_text(encoding="utf-8"))
         if payload.get("status") != "PASS":
-            raise RuntimeError("V2 temporal contract report is not PASS")
+            raise RuntimeError("temporal contract report is not PASS")
         details.update({"report": str(report.relative_to(self.root)), "contract_status": payload.get("status")})
         return details
 
     def python_regression(self) -> dict[str, Any]:
-        if not (self.root / "sim").is_dir():
-            raise RuntimeError("sim/ directory is missing")
-        return self.command("python-regression", [str(self.python), "-m", "pytest", "-q", "sim"])
+        if not (self.root / "tests").is_dir():
+            raise RuntimeError("tests/ directory is missing")
+        return self.command("python-regression", [str(self.python), "-m", "pytest", "-q", "models"])
 
     def cocotb_regression(self) -> dict[str, Any]:
-        test_dir = self.root / "tinytapeout-template-v2" / "test"
+        test_dir = self.root / "tinytapeout" / "test"
         if not (test_dir / "Makefile").is_file():
             raise RuntimeError("TinyTapeout test/Makefile is missing")
         for executable in ("make", "iverilog", "cocotb-config"):
@@ -230,8 +230,8 @@ class Qualification:
     def yosys_and_cdc(self) -> dict[str, Any]:
         if shutil.which("yosys") is None:
             raise BlockedStage("Yosys is not installed or not on PATH")
-        rtl = self.root / "rtl" / "morph_engine_v2.sv"
-        mirror = self.root / "tinytapeout-template-v2" / "src" / "morph_engine.sv"
+        rtl = self.root / "rtl" / "morph_temporal_engine.sv"
+        mirror = self.root / "tinytapeout" / "src" / "morph_temporal_engine.sv"
         if not rtl.is_file() or not mirror.is_file():
             raise RuntimeError("Production RTL or TinyTapeout RTL mirror is missing")
         source = rtl.read_text(encoding="utf-8")
@@ -258,13 +258,13 @@ class Qualification:
         if pin_in_lines != ["pin_sync_1 <= pin_in;"]:
             raise RuntimeError("Unexpected direct pin_in use outside synchronizer stage 1: " + repr(pin_in_lines))
 
-        netlist = self.build_dir / "morph_engine_v2.precdc.json"
+        netlist = self.build_dir / "morph_temporal_engine.precdc.json"
         yosys_script = (
             f"read_verilog -sv {rtl}; "
-            "hierarchy -check -top morph_engine_v2; "
+            "hierarchy -check -top morph_temporal_engine; "
             "proc; opt; "
             f"write_json {netlist}; "
-            "synth -top morph_engine_v2 -flatten; "
+            "synth -top morph_temporal_engine -flatten; "
             "check -assert; stat"
         )
         details = self.command("yosys-synthesis-cdc", ["yosys", "-p", yosys_script])
@@ -272,9 +272,9 @@ class Qualification:
             raise RuntimeError("Yosys completed but pre-CDC netlist JSON was not emitted")
 
         design = json.loads(netlist.read_text(encoding="utf-8"))
-        module = design.get("modules", {}).get("morph_engine_v2")
+        module = design.get("modules", {}).get("morph_temporal_engine")
         if module is None:
-            raise RuntimeError("Yosys JSON does not contain morph_engine_v2")
+            raise RuntimeError("Yosys JSON does not contain morph_temporal_engine")
         ports = module.get("ports", {})
         nets = module.get("netnames", {})
         cells = module.get("cells", {})
@@ -559,7 +559,7 @@ class Qualification:
         report = {
             "schema_version": 1,
             "project": "MORPH",
-            "qualification_profile": "V2 full engineering qualification / CTS4",
+            "qualification_profile": "full engineering qualification / CTS4",
             "overall_status": overall,
             "started_at": self.started,
             "finished_at": self.utc_now(),
@@ -601,9 +601,9 @@ class Qualification:
 
 def locate_root(start: Path) -> Path:
     for candidate in (start, *start.parents):
-        if (candidate / "rtl" / "morph_engine_v2.sv").is_file() and (candidate / "sim").is_dir():
+        if (candidate / "rtl" / "morph_temporal_engine.sv").is_file() and (candidate / "tests").is_dir():
             return candidate
-    raise SystemExit("Could not locate MORPH repository root (expected rtl/morph_engine_v2.sv and sim/)")
+    raise SystemExit("Could not locate MORPH repository root (expected rtl/morph_temporal_engine.sv and tests/)")
 
 
 def parse_args() -> argparse.Namespace:
@@ -629,7 +629,7 @@ def main() -> int:
     runner = Qualification(root, args)
 
     runner.stage("CTS4 and custom-SDC source configuration", runner.configuration_gate)
-    runner.stage("V2 temporal contract compilation and verification", runner.contract_gate)
+    runner.stage("temporal contract compilation and verification", runner.contract_gate)
     runner.stage("Python model / assembler / RTL differential regression", runner.python_regression)
     runner.stage("TinyTapeout RTL Cocotb regression", runner.cocotb_regression)
     runner.stage("Yosys synthesis and structural CDC qualification", runner.yosys_and_cdc)

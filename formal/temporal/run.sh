@@ -4,7 +4,7 @@
 #   cover  reachability witnesses: the theorems are not vacuous
 #   negative controls: seven false neighbours of the theorems must be refuted
 # Set MORPH_TEMPORAL_PDR=1 to also attempt the ABC PDR engine (slow; it did
-# not finish locally, see FORMAL_VERIFICATION_REPORT.md).
+# not finish locally, see docs/formal-properties.md).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 command -v yosys >/dev/null

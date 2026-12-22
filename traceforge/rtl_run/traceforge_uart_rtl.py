@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "traceforge" / "reports"
 
-sys.path.insert(0, str(ROOT / "sim"))
-from morph_isa_model_v2 import MorphISAModelV2, STATE_CODES
+sys.path.insert(0, str(ROOT / "models"))
+from reference_model import MorphISAModel, STATE_CODES
 
 BIT_PERIOD = 436
 IDLE_CYCLES = 10
@@ -88,9 +88,9 @@ def main():
     if not verilator:
         raise RuntimeError("verilator was not found after loading the tool environment")
 
-    rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-    tb = WORK / "morph_engine_v2_traceforge_tb.sv"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+    rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
+    tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
     program = [
         int(line.strip(), 16)
         for line in firmware.read_text().splitlines()
@@ -103,7 +103,7 @@ def main():
     build_dir.mkdir(parents=True, exist_ok=True)
     command = [
         verilator, "--binary", "--timing", "-Wno-fatal",
-        "--top-module", "morph_engine_v2_diff_tb",
+        "--top-module", "morph_temporal_engine_diff_tb",
         "--Mdir", str(build_dir),
         str(rtl),
         str(tb),
@@ -116,7 +116,7 @@ def main():
             "Verilator build failed.\n" + compilation.stdout + "\n" + compilation.stderr
         )
 
-    executable = build_dir / "Vmorph_engine_v2_diff_tb"
+    executable = build_dir / "Vmorph_temporal_engine_diff_tb"
     valid = build_frame(PAYLOAD)
     cases = [
         ("valid_a6", valid, True),
@@ -134,7 +134,7 @@ def main():
         )
         vectors_path.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(program)
         expected = [expected_snapshot(model.step(rst_n=False, pin_in=0))]
         expected.extend(expected_snapshot(model.step(pin_in=pin)) for pin in pins)
@@ -240,8 +240,8 @@ def main():
     lines = [
         "# TRACEFORGE v0.2 — UART RX RTL Report",
         "",
-        "- Design: `morph_engine_v2`",
-        "- Reference: `MorphISAModelV2`",
+        "- Design: `morph_temporal_engine`",
+        "- Reference: `MorphISAModel`",
         "- Payload: `0xA6`",
         "- Comparison: cycle-by-cycle state, PC, instruction, pin outputs, shift register, wait counter, timeout and fault",
         f"- Cases passed: {report['summary']['passed']}/{len(results)}",
@@ -290,7 +290,7 @@ def main():
 
 
 def source_testbench_path():
-    return ROOT / "sim" / "morph_engine_v2_diff_tb.sv"
+    return ROOT / "tests" / "rtl" / "morph_temporal_engine_diff_tb.sv"
 
 
 if __name__ == "__main__":

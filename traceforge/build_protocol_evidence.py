@@ -11,8 +11,8 @@ REPORTS = ROOT / "traceforge" / "reports"
 REQUIREMENTS = {
     "test_spi_mode0_a5_waveform": {
         "protocol": "spi",
-        "program": "protocols/v2_spi_mode0_a5.morph",
-        "hex": "protocols/v2_spi_mode0_a5.hex",
+        "program": "protocols/spi_mode0_a5.morph",
+        "hex": "protocols/spi_mode0_a5.hex",
         "markers": [
             "expected_bits = [1, 0, 1, 0, 0, 1, 0, 1]",
             "assert len(rising_cycles) == 8",
@@ -32,8 +32,8 @@ REQUIREMENTS = {
     },
     "test_i2c_address_probe_ack_stop": {
         "protocol": "i2c",
-        "program": "protocols/v2_i2c_address_probe.morph",
-        "hex": "protocols/v2_i2c_address_probe.hex",
+        "program": "protocols/i2c_address_probe.morph",
+        "hex": "protocols/i2c_address_probe.hex",
         "markers": [
             "address_bits == [1, 0, 1, 0, 0, 0, 0, 0]",
             "ack_level == 0",
@@ -55,8 +55,8 @@ REQUIREMENTS = {
     },
     "test_i2c_nack_releases_bus": {
         "protocol": "i2c",
-        "program": "protocols/v2_i2c_address_probe.morph",
-        "hex": "protocols/v2_i2c_address_probe.hex",
+        "program": "protocols/i2c_address_probe.morph",
+        "hex": "protocols/i2c_address_probe.hex",
         "markers": [
             "assert released_after_nack",
             "int(dut.uio_oe.value) & 0x06 == 0",
@@ -90,10 +90,10 @@ def main():
     if not RESULTS_XML.is_file():
         raise SystemExit(f"Missing fresh test results: {RESULTS_XML}")
 
-    test_path = ROOT / "tinytapeout-template-v2/test/test.py"
-    wrapper_path = ROOT / "tinytapeout-template-v2/src/project.v"
-    tt_engine_path = ROOT / "tinytapeout-template-v2/src/morph_engine.sv"
-    production_rtl_path = ROOT / "rtl/morph_engine_v2.sv"
+    test_path = ROOT / "tinytapeout/test/test.py"
+    wrapper_path = ROOT / "tinytapeout/src/project.v"
+    tt_engine_path = ROOT / "tinytapeout/src/morph_temporal_engine.sv"
+    production_rtl_path = ROOT / "rtl/morph_temporal_engine.sv"
     test_source = test_path.read_text(encoding="utf-8")
     functions = read_test_functions(test_source)
 

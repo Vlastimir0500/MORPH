@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "traceforge" / "reports"
 
-sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(ROOT / "models"))
 sys.path.insert(0, str(WORK))
 
-from morph_isa_model_v2 import MorphISAModelV2
+from reference_model import MorphISAModel
 from traceforge_uart_rtl import digest, expected_snapshot, parse_trace
 
 PAYLOADS = [0x00, 0xFF, 0x55, 0x3C, 0x81, 0x7E, 0xA5, 0xA6]
@@ -48,10 +48,10 @@ def ranges(values):
 
 
 def main():
-    rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-    original_tb = ROOT / "sim" / "morph_engine_v2_diff_tb.sv"
-    tb = WORK / "morph_engine_v2_traceforge_tb.sv"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+    rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
+    original_tb = ROOT / "tests" / "rtl" / "morph_temporal_engine_diff_tb.sv"
+    tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 
     program = [
         int(line.strip(), 16)
@@ -65,7 +65,7 @@ def main():
     build = subprocess.run(
         [
             "verilator", "--binary", "--timing", "-Wno-fatal",
-            "--top-module", "morph_engine_v2_diff_tb",
+            "--top-module", "morph_temporal_engine_diff_tb",
             "--Mdir", str(build_dir), str(rtl), str(tb)
         ],
         cwd=ROOT, capture_output=True, text=True, timeout=180
@@ -73,7 +73,7 @@ def main():
     if build.returncode:
         raise RuntimeError(build.stdout + "\n" + build.stderr)
 
-    executable = build_dir / "Vmorph_engine_v2_diff_tb"
+    executable = build_dir / "Vmorph_temporal_engine_diff_tb"
     program_file = WORK / "morph_v2_program.hex"
     vector_file = WORK / "morph_v2_vectors.hex"
 
@@ -90,7 +90,7 @@ def main():
             pins = build_frame(payload, period)
             vector_file.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-            model = MorphISAModelV2()
+            model = MorphISAModel()
             model.load_program(program)
             expected = [expected_snapshot(model.step(rst_n=False, pin_in=0))]
             expected.extend(expected_snapshot(model.step(pin_in=pin)) for pin in pins)

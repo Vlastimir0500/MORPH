@@ -17,10 +17,10 @@ kind: smtbmc bitwuzla
 cover: smtbmc yices
 
 [script]
-read -formal -sv -D FORMAL morph_engine_v2_proof.sv
-prep -top morph_engine_v2
+read -formal -sv -D FORMAL morph_temporal_engine_proof.sv
+prep -top morph_temporal_engine
 chformal -lower
 
 [files]
-build/formal/temporal_src/morph_engine_v2_proof.sv
+build/formal/temporal_src/morph_temporal_engine_proof.sv
 formal/temporal/temporal_props.svh

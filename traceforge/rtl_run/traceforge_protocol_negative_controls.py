@@ -25,15 +25,15 @@ REQUIRED_FILES = [
     CONTRACT_REL / "spi_trace_contract_v0.1.json",
     CONTRACT_REL / "i2c_trace_contract_v0.1.json",
     RESULTS_REL,
-    Path("rtl/morph_engine_v2.sv"),
-    Path("tinytapeout-template-v2/src/morph_engine.sv"),
+    Path("rtl/morph_temporal_engine.sv"),
+    Path("tinytapeout/src/morph_temporal_engine.sv"),
 ]
 
 for rel in REQUIRED_FILES:
     if not (ROOT / rel).is_file():
         raise SystemExit(f"Required artifact missing: {ROOT / rel}")
 
-rtl_hash = hashlib.sha256((ROOT / "rtl/morph_engine_v2.sv").read_bytes()).hexdigest()
+rtl_hash = hashlib.sha256((ROOT / "rtl/morph_temporal_engine.sv").read_bytes()).hexdigest()
 
 
 def copy_layout(destination: Path) -> None:

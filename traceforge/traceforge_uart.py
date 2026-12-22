@@ -133,8 +133,8 @@ def sha256(path):
 
 
 def generate_report():
-    source = ROOT / "protocols" / "v2_uart_rx_a6.morph"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+    source = ROOT / "protocols" / "uart_rx_a6.morph"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 
     baseline = build_frame(PAYLOAD)
     cases = [

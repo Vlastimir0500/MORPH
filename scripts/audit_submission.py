@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline structural, privacy, and README link audit for MORPH X submission.
+"""Offline structural, privacy, and documentation link audit.
 
 This script does NOT prove ASIC functionality or replace GDS/precheck/formal CI.
 """
@@ -16,25 +16,27 @@ from urllib.parse import unquote
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-RTL_SHA = 'ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98'
+RTL_SHA = 'a867c2b5865f126659ecd20854548e9b1029313295b11a7fa6c0d55176d68a2e'
 FW_SHA = '5a61cb59f5ccfabe6c10e92fc70b94a8bf3da34a136b76e1cc6e07adecb2ac5a'
 REQUIRED_FILES = [
-    'README.md', 'SUBMISSION.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
-    'docs/AI_ASSISTANCE_DISCLOSURE.md', 'assets/readme/PROVENANCE.md',
-    'rtl/morph_engine_v2.sv', 'protocols/v2_uart_rx_a6.hex',
-    'compiler/morph_assembler_v2.py', 'compiler/morph_x_multireplay.py',
-    'examples/morph_x_pulse_link_challenge.json',
-    'tinytapeout-template-v2/src/project.v',
-    'tinytapeout-template-v2/src/morph_engine.sv',
-    'tinytapeout-template-v2/src/morph_x_trace_capture.sv',
-    'tinytapeout-template-v2/info.yaml',
-    'tinytapeout-template-v2/LICENSE',
-    'formal/qualification/run.sh',
+    'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
+    'docs/README.md', 'docs/architecture.md', 'docs/programmable-time.md',
+    'docs/instruction-set.md', 'docs/verification.md', 'docs/limitations.md',
+    'docs/competition-submission.md', 'docs/blind-challenge.md',
+    'assets/PROVENANCE.md',
+    'rtl/morph_temporal_engine.sv', 'protocols/uart_rx_a6.hex',
+    'compiler/assembler.py', 'compiler/temporal_synthesis.py', 'compiler/multi_pin_replay.py',
+    'examples/pulse_link_challenge.json',
+    'tinytapeout/src/project.v',
+    'tinytapeout/src/morph_temporal_engine.sv',
+    'tinytapeout/src/morph_x_trace_capture.sv',
+    'tinytapeout/info.yaml',
+    'tinytapeout/LICENSE',
+    'formal/safety/run.sh', 'formal/temporal/run.sh',
     'scripts/check_physical_signoff.py',
-    'docs/MORPH_X_M6_LIMITATIONS.md',
-    'docs/MORPH_X_PROTOCOL_ZERO_EVIDENCE_CHECKLIST.md',
-    '.github/workflows/morph-engineering.yml',
-    '.github/workflows/morph-formal-qualification.yml',
+    'qualification/signed-off/tt_um_vlastimir_morph.v.gz',
+    '.github/workflows/hardware-verification.yml',
+    '.github/workflows/formal-verification.yml',
 ]
 errors: list[str] = []
 warnings: list[str] = []
@@ -60,17 +62,17 @@ for relative in REQUIRED_FILES:
 if (ROOT / 'README.txt').exists():
     fail('Obsolete README.txt remains at root')
 
-if (ROOT / 'rtl/morph_engine_v2.sv').exists():
-    if sha256(ROOT / 'rtl/morph_engine_v2.sv') != RTL_SHA:
+if (ROOT / 'rtl/morph_temporal_engine.sv').exists():
+    if sha256(ROOT / 'rtl/morph_temporal_engine.sv') != RTL_SHA:
         fail('Protected production RTL SHA256 differs from frozen qualified baseline')
-if (ROOT / 'protocols/v2_uart_rx_a6.hex').exists():
-    if sha256(ROOT / 'protocols/v2_uart_rx_a6.hex') != FW_SHA:
+if (ROOT / 'protocols/uart_rx_a6.hex').exists():
+    if sha256(ROOT / 'protocols/uart_rx_a6.hex') != FW_SHA:
         fail('Protected UART firmware SHA256 differs from frozen qualified baseline')
-if (ROOT / 'rtl/morph_engine_v2.sv').exists() and (ROOT / 'tinytapeout-template-v2/src/morph_engine.sv').exists():
-    if (ROOT / 'rtl/morph_engine_v2.sv').read_bytes() != (ROOT / 'tinytapeout-template-v2/src/morph_engine.sv').read_bytes():
+if (ROOT / 'rtl/morph_temporal_engine.sv').exists() and (ROOT / 'tinytapeout/src/morph_temporal_engine.sv').exists():
+    if (ROOT / 'rtl/morph_temporal_engine.sv').read_bytes() != (ROOT / 'tinytapeout/src/morph_temporal_engine.sv').read_bytes():
         fail('Tiny Tapeout mirror is not byte-identical to production RTL')
 
-info = ROOT / 'tinytapeout-template-v2/info.yaml'
+info = ROOT / 'tinytapeout/info.yaml'
 if info.exists():
     content = info.read_text(encoding='utf-8', errors='replace')
     if not re.search(r'^\s*tiles:\s*["\']?8x4["\']?\s*(?:#.*)?$', content, re.MULTILINE):
@@ -95,7 +97,7 @@ HOME_PATH = re.compile(
     r'|/Users/(?!Shared/)[^/\s"\'<>]+/'
     r'|\b[A-Za-z]:[\\/]+Users[\\/]+(?!Public[\\/])[^\\/\s"\'<>]+[\\/])'
 )
-THIRD_PARTY = ('tinytapeout-template-v2/tt/', 'tinytapeout-template-v2/test/tb.gtkw',
+THIRD_PARTY = ('tinytapeout/test/tb.gtkw',
                'scripts/audit_submission.py')  # last entry: this checker's own patterns
 terms_file = Path(os.environ.get('MORPH_PRIVATE_TERMS_FILE',
                                  Path.home() / '.config' / 'morph' / 'private-terms'))
@@ -144,30 +146,46 @@ for path in tracked_files():
 if not private_terms:
     warnings.append(f'No private-terms file at {terms_file}; only the generic path check ran')
 
-# Validate relative paths from README and the judge guide. Ignore external URIs,
-# pure anchors and file fragments. This does not verify remote URL availability.
-markdown_link = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
+# Validate relative links and heading anchors in every project Markdown file.
+# External URLs are not fetched. Archived TraceForge reports and the upstream
+# Tiny Tapeout template text are outside the project's own documentation.
+markdown_link = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)\)')
 html_link = re.compile(r'\b(?:src|href)=["\']([^"\']+)["\']')
-for doc in (ROOT / 'README.md', ROOT / 'SUBMISSION.md'):
-    if not doc.exists():
-        continue
-    content = doc.read_text(encoding='utf-8')
-    for target in markdown_link.findall(content) + html_link.findall(content):
-        target = target.split('#', 1)[0].split('?', 1)[0].strip()
-        if not target or re.match(r'^(?:https?:|mailto:|data:|//)', target):
-            continue
-        target = unquote(target).replace('\\', '/')
-        candidate = (doc.parent / target).resolve()
-        try:
-            candidate.relative_to(ROOT)
-        except ValueError:
-            fail(f'{doc.name}: link leaves repository: {target}')
-            continue
-        if not candidate.exists():
-            fail(f'{doc.name}: broken relative link: {target}')
+fence = re.compile(r'^(```|~~~).*?^\1', re.MULTILINE | re.DOTALL)
 
-if (ROOT / '.github/workflows/morph-engineering.yml').exists():
-    work = (ROOT / '.github/workflows/morph-engineering.yml').read_text()
+def anchors(path: Path) -> set[str]:
+    """Heading anchors as GitHub derives them."""
+    found: dict[str, int] = {}
+    names = set()
+    for heading in re.findall(r'^#{1,6}\s+(.+?)\s*#*$', fence.sub('', path.read_text(encoding='utf-8')), re.MULTILINE):
+        heading = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', heading).lower()
+        slug = re.sub(r'[^\w\- ]', '', heading).replace(' ', '-')
+        names.add(slug if slug not in found else f'{slug}-{found[slug]}')
+        found[slug] = found.get(slug, 0) + 1
+    return names
+
+checked_links = 0
+for doc in tracked_files():
+    name = doc.relative_to(ROOT).as_posix()
+    if doc.suffix != '.md' or not doc.is_file() or name.startswith('traceforge/reports/'):
+        continue
+    content = fence.sub('', doc.read_text(encoding='utf-8'))
+    for link in markdown_link.findall(content) + html_link.findall(content):
+        if re.match(r'^(?:https?:|mailto:|data:|//)', link):
+            continue
+        checked_links += 1
+        target, _, fragment = link.partition('#')
+        target = unquote(target.split('?', 1)[0])
+        candidate = (doc.parent / target).resolve() if target else doc
+        if ROOT not in candidate.parents and candidate != ROOT:
+            fail(f'{name}: link leaves repository: {link}')
+        elif not candidate.exists():
+            fail(f'{name}: broken relative link: {link}')
+        elif fragment and candidate.suffix == '.md' and fragment not in anchors(candidate):
+            fail(f'{name}: missing heading anchor: {link}')
+
+if (ROOT / '.github/workflows/hardware-verification.yml').exists():
+    work = (ROOT / '.github/workflows/hardware-verification.yml').read_text()
     for token in ['tt-gds-action', 'precheck', 'gate-level-test', 'physical-signoff']:
         if token not in work:
             fail('Engineering workflow missing key: ' + token)
@@ -175,11 +193,10 @@ if (ROOT / '.github/workflows/morph-engineering.yml').exists():
 readme = ROOT / 'README.md'
 if readme.exists():
     s = readme.read_text(encoding='utf-8')
-    if 'branch=feat%2Fmorph-x' in s:
-        fail('README CI badge still targets old feat/morph-x instead of release')
-    if 'SUBMISSION.md' not in s:
-        warnings.append('README does not link to judge-facing SUBMISSION.md')
+    if 'docs/competition-submission.md' not in s:
+        warnings.append('README does not link to docs/competition-submission.md')
 
+print(f'Checked {checked_links} relative links.')
 print(f'Checked {len(REQUIRED_FILES)} required files and {len(tracked_files())} tracked/untracked visible paths.')
 if warnings:
     for item in warnings:

@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "traceforge" / "reports"
 
-sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(ROOT / "models"))
 sys.path.insert(0, str(WORK))
 
-from morph_isa_model_v2 import MorphISAModelV2
+from reference_model import MorphISAModel
 from traceforge_uart_rtl import expected_snapshot, parse_trace, digest
 
 NOMINAL = 436
@@ -48,9 +48,9 @@ def main():
     expected_byte = int(source["minimized"]["expected_shift_register"], 16)
     original_rtl_hash = source["source_hashes"]["production_rtl_sha256"]
 
-    rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
-    tb = WORK / "morph_engine_v2_traceforge_tb.sv"
+    rtl = ROOT / "rtl" / "morph_temporal_engine.sv"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
+    tb = WORK / "morph_temporal_engine_traceforge_tb.sv"
 
     current_rtl_hash = digest(rtl)
     if current_rtl_hash != original_rtl_hash:
@@ -86,7 +86,7 @@ def main():
     build = subprocess.run(
         [
             "verilator", "--binary", "--timing", "-Wno-fatal",
-            "--top-module", "morph_engine_v2_diff_tb",
+            "--top-module", "morph_temporal_engine_diff_tb",
             "--Mdir", str(build_dir), str(rtl), str(tb)
         ],
         cwd=ROOT, capture_output=True, text=True, timeout=180
@@ -105,7 +105,7 @@ def main():
         "".join(f"{pin:02x}\n" for pin in pins)
     )
 
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(program)
     expected = [expected_snapshot(model.step(rst_n=False, pin_in=0))]
     expected.extend(
@@ -113,7 +113,7 @@ def main():
         for pin in pins
     )
 
-    executable = build_dir / "Vmorph_engine_v2_diff_tb"
+    executable = build_dir / "Vmorph_temporal_engine_diff_tb"
     run = subprocess.run(
         [str(executable), f"+N={len(pins)}"],
         cwd=ROOT, capture_output=True, text=True, timeout=120
