@@ -1,16 +1,17 @@
-# TRACEFORGE v0.1
+# TraceForge
 
-TRACEFORGE is an isolated protocol-trace validation prototype for MORPH.
+TraceForge is a study of UART receiver robustness on MORPH. It generates valid and deliberately corrupted frames, runs them through the RTL and compares the outcome with an independent contract. It also explores a three-sample majority vote as a possible change to the receiver. That change is **not** part of the submitted hardware.
 
-The first milestone generates a deterministic UART frame and three corrupted
-variants, validates start/data/stop samples and nominal frame length, and emits
-JSON and Markdown reports containing the cases and compressed waveform runs.
+| Path | Contents |
+|:--|:--|
+| `traceforge_uart.py`, `contract_engine.py`, `build_protocol_evidence.py` | Trace generation, contract checks and evidence records |
+| `test_*.py` | Unit tests |
+| `contracts/` | UART, SPI and I2C trace contracts and their recorded evidence |
+| `rtl_run/` | RTL experiments, results and logs |
+| `reports/` | Recorded reports |
 
-Run from the repository root:
+```bash
+python3 -m unittest discover -s traceforge -p 'test_*.py'
+```
 
-    ~/.venvs/morph-test/bin/python -m unittest discover -s traceforge -p 'test_*.py' -v
-    ~/.venvs/morph-test/bin/python traceforge/traceforge_uart.py
-
-This version validates traces against an independent contract. It does not
-execute MORPH RTL, prove hardware behavior, infer timing from arbitrary captures,
-or minimize counterexamples.
+Files under `contracts/`, `reports/` and `rtl_run/release_gate_*` are records of past runs. They keep the names and paths in use when they were written, some of which no longer exist. File versions such as `v0.2.4` identify those runs.

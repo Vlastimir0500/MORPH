@@ -1,47 +1,24 @@
-# Sample testbench for a Tiny Tapeout project
+# Top-Level Tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+These [cocotb](https://docs.cocotb.org/en/stable/) tests drive the Tiny Tapeout pins, as an external host would.
 
-## Setting up
+| File | Contents |
+|:--|:--|
+| `test.py` | Program loading, UART, SPI, I2C, faults, trace capture and replay (31 tests) |
+| `test_synthesized_protocols.py` | Synthesized protocols compared with the reference model on every cycle (5 tests) |
+| `tb.v` | Testbench wrapper |
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
-
-```sh
-make -B
+```bash
+make                                                    # test.py on the RTL
+make COCOTB_TEST_MODULES=test_synthesized_protocols     # synthesized protocols on the RTL
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+Gate-level runs need `gate_level_netlist.v` in this directory, `PDK_ROOT`, and Icarus Verilog 13 or later:
 
-Then run:
-
-```sh
-make -B GATES=yes
+```bash
+make GATES=yes
 ```
 
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
+`bash scripts/run_protocol_hardware_tests.sh gl`, run from the repository root, prepares the signed-off netlist and checks its hash.
 
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+Waveforms are written to `tb.fst` and open in GTKWave or Surfer.

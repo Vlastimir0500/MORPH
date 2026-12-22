@@ -1,8 +1,8 @@
-# MORPH V2 Instruction Set Architecture
+# Instruction Set
 
 ## Scope and machine model
 
-This document defines the canonical 16-bit instruction encodings implemented by the V2 production RTL and its reference model.
+This document defines the 16-bit instruction encodings implemented by the production RTL and the reference model. This is the second MORPH instruction set, called V2 where it must be told apart from the [prototype](../prototype/).
 
 - Instruction width: 16 bits.
 - Program memory: 64 words, addressed by a 6-bit program counter (`PC`).
@@ -55,6 +55,36 @@ Bits are shown as `[15:12] [11:8] [7:0]` unless a more specific field layout is 
 - `LOOP count, target` repeats the instruction region beginning at the backward target for the encoded count. The implementation supports one active counted loop; a nested or structurally conflicting loop faults and releases outputs.
 - `HALT` enters the terminal halt state and **preserves existing pin output-enable/data values**. It does not implicitly release pins.
 
+### Execution cost
+
+| Instruction | Cycles to the next instruction |
+|:--|:--|
+| `WAIT n` | n + 2 |
+| `EDGE` | k + 2, where k is the number of cycles spent waiting: k ≥ 1, and k ≤ timeout when the timeout is nonzero |
+| `HALT` | Terminal |
+| All others, including taken and untaken branches | 2 |
+
+These costs are proved on the RTL; see [Formal Properties](formal-properties.md).
+
+## Assembly syntax
+
+One instruction per line. Labels end with `:` and may precede an instruction. Comments start with `;`. Operands are separated by commas.
+
+```asm
+        LOAD_IMM 0xA5
+bit:    DRIVE_SHIFT 0
+        WAIT 48
+        LOOP 8, bit
+        EDGE 1, FALL, 100
+        SAMPLE 1
+        BRANCH_SAMPLE 1, error
+        HALT
+error:  RELEASE 0
+        HALT
+```
+
+`EDGE pin, direction, FOREVER` encodes a timeout of zero, which waits without a limit.
+
 ## Fault, reset, and programming behavior
 
 - Invalid instruction encodings and unsupported opcodes set `fault`, clear `pin_oe`, and halt.
@@ -64,4 +94,4 @@ Bits are shown as `[15:12] [11:8] [7:0]` unless a more specific field layout is 
 
 ## Verification obligations
 
-The assembler/disassembler, Python reference model, production RTL, and TinyTapeout RTL mirror must agree on this canonical encoding policy. The simulation tests exercise malformed reserved-bit patterns and unsupported opcodes after first enabling an output, then require a fault, terminal HALT, and all output enables cleared. Passing simulation and model/RTL differential tests are evidence for the tested cases, not a formal proof of all possible instruction streams.
+The assembler/disassembler, Python reference model, production RTL, and Tiny Tapeout RTL mirror must agree on this canonical encoding policy. The simulation tests exercise malformed reserved-bit patterns and unsupported opcodes after first enabling an output, then require a fault, terminal HALT, and all output enables cleared. Passing simulation and model/RTL differential tests are evidence for the tested cases, not a formal proof of all possible instruction streams.
