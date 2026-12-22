@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified MORPH V2 engineering qualification runner.
+"""Unified MORPH engineering qualification runner.
 
 Run from any directory inside the MORPH checkout:
   python3 scripts/run_full_qualification.py --github-run-id <GDS workflow run id>
@@ -115,7 +115,7 @@ class Qualification:
         return details
 
     def configuration_gate(self) -> dict[str, Any]:
-        config_path = self.root / "tinytapeout-template-v2" / "src" / "config.json"
+        config_path = self.root / "tinytapeout" / "src" / "config.json"
         if not config_path.is_file():
             raise RuntimeError(f"Missing configuration: {config_path}")
         config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -173,15 +173,15 @@ class Qualification:
         }
 
     def contract_gate(self) -> dict[str, Any]:
-        contract = self.root / "protocols" / "v2_edge_timed_release.contract.json"
+        contract = self.root / "protocols" / "edge_timed_release.contract.json"
         if not contract.is_file():
             raise RuntimeError(f"Missing V2 contract: {contract}")
-        report = self.build_dir / "v2_edge_timed_release.contract-report.json"
-        assembly = self.build_dir / "v2_edge_timed_release.generated.morph"
+        report = self.build_dir / "edge_timed_release.contract-report.json"
+        assembly = self.build_dir / "edge_timed_release.generated.morph"
         details = self.command(
             "contract",
             [
-                str(self.python), "compiler/morph_contract_v2.py", str(contract.relative_to(self.root)),
+                str(self.python), "compiler/timing_contract.py", str(contract.relative_to(self.root)),
                 "-o", str(report.relative_to(self.root)),
                 "-a", str(assembly.relative_to(self.root)),
             ],
@@ -195,12 +195,12 @@ class Qualification:
         return details
 
     def python_regression(self) -> dict[str, Any]:
-        if not (self.root / "sim").is_dir():
-            raise RuntimeError("sim/ directory is missing")
-        return self.command("python-regression", [str(self.python), "-m", "pytest", "-q", "sim"])
+        if not (self.root / "tests").is_dir():
+            raise RuntimeError("tests/ directory is missing")
+        return self.command("python-regression", [str(self.python), "-m", "pytest", "-q", "models"])
 
     def cocotb_regression(self) -> dict[str, Any]:
-        test_dir = self.root / "tinytapeout-template-v2" / "test"
+        test_dir = self.root / "tinytapeout" / "test"
         if not (test_dir / "Makefile").is_file():
             raise RuntimeError("TinyTapeout test/Makefile is missing")
         for executable in ("make", "iverilog", "cocotb-config"):
@@ -231,7 +231,7 @@ class Qualification:
         if shutil.which("yosys") is None:
             raise BlockedStage("Yosys is not installed or not on PATH")
         rtl = self.root / "rtl" / "morph_engine_v2.sv"
-        mirror = self.root / "tinytapeout-template-v2" / "src" / "morph_engine.sv"
+        mirror = self.root / "tinytapeout" / "src" / "morph_engine.sv"
         if not rtl.is_file() or not mirror.is_file():
             raise RuntimeError("Production RTL or TinyTapeout RTL mirror is missing")
         source = rtl.read_text(encoding="utf-8")
@@ -601,9 +601,9 @@ class Qualification:
 
 def locate_root(start: Path) -> Path:
     for candidate in (start, *start.parents):
-        if (candidate / "rtl" / "morph_engine_v2.sv").is_file() and (candidate / "sim").is_dir():
+        if (candidate / "rtl" / "morph_engine_v2.sv").is_file() and (candidate / "tests").is_dir():
             return candidate
-    raise SystemExit("Could not locate MORPH repository root (expected rtl/morph_engine_v2.sv and sim/)")
+    raise SystemExit("Could not locate MORPH repository root (expected rtl/morph_engine_v2.sv and tests/)")
 
 
 def parse_args() -> argparse.Namespace:

@@ -1,0 +1,327 @@
+name: Hardware Verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rtl-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys iverilog make g++
+
+      - name: Install Python test runner
+        run: python -m pip install pytest
+
+      - name: Prepare build directory
+        run: mkdir -p build
+
+      - name: Verify protected baseline and source mirror
+        run: |
+          echo "ebaad3f79ba71e2f958133a92d7d24a269396c161d89b4f51fda201d0895de98  rtl/morph_engine_v2.sv" | sha256sum -c -
+          echo "5a61cb59f5ccfabe6c10e92fc70b94a8bf3da34a136b76e1cc6e07adecb2ac5a  protocols/uart_rx_a6.hex" | sha256sum -c -
+          cmp rtl/morph_engine_v2.sv tinytapeout/src/morph_engine.sv
+
+      - name: Check the temporal contract and emit evidence
+        run: python compiler/timing_contract.py protocols/edge_timed_release.contract.json -o build/edge_timed_release.contract-report.json -a build/edge_timed_release.generated.morph
+
+      - name: Frozen-source and reproducibility audit
+        run: python3 scripts/release_evidence.py audit --strict
+
+      - name: Run software and RTL differential regressions
+        run: python -m pytest -q tests
+
+      - name: Rebuild post-signoff protocol suite and certificates
+        run: |
+          python compiler/protocol_library.py --out build/synthesized
+          for f in protocols/synthesized/*.hex; do cmp "$f" "build/synthesized/$(basename "$f")"; done
+
+      - name: Reproduce benchmark suite
+        run: |
+          python scripts/benchmark_protocol_execution.py
+          git diff --exit-code reports/protocol-benchmarks.csv
+
+      - name: Publish benchmark and certificate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-temporal-evidence
+          path: |
+            reports/protocol-benchmarks.csv
+            build/benchmarks/
+            build/synthesized/
+          if-no-files-found: warn
+
+      - name: Synthesize the production engine
+        shell: bash
+        run: |
+          mkdir -p build
+          set -o pipefail
+          yosys -p 'read_verilog -sv rtl/morph_engine_v2.sv; hierarchy -check -top morph_engine_v2; proc; opt; check -assert; synth -top morph_engine_v2 -flatten; check -assert; stat' 2>&1 | tee build/morph_engine_v2_yosys.log
+
+      - name: Publish synthesis log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-engine-v2-synthesis
+          path: build/morph_engine_v2_yosys.log
+          if-no-files-found: warn
+
+      - name: Publish temporal contract evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: temporal-contract-evidence
+          path: build/edge_timed_release.contract-report.json
+          if-no-files-found: warn
+
+  tinytapeout-rtl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog make g++
+
+      - name: Install Cocotb requirements
+        run: python -m pip install -r tinytapeout/test/requirements.txt
+
+      - name: Run TinyTapeout simulation tests
+        shell: bash
+        run: |
+          cd tinytapeout/test
+          make clean
+          make
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("results.xml").getroot()
+          cases = list(root.iter("testcase"))
+          tests = len(cases)
+          failures = sum(len(case.findall("failure")) + len(case.findall("error")) for case in cases)
+
+          print(f"COCOTB_SUMMARY tests={tests} failures={failures}")
+
+          if tests == 0 or failures:
+              sys.exit(1)
+          PY
+
+      - name: Run post-signoff protocols on the RTL top level
+        run: bash scripts/run_protocol_hardware_tests.sh rtl
+
+      - name: Publish Cocotb results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-cocotb-results
+          path: |
+            tinytapeout/test/results.xml
+            tinytapeout/test/tb.fst
+            tinytapeout/test/output/
+          if-no-files-found: warn
+
+  gds:
+    needs:
+      - rtl-regression
+      - tinytapeout-rtl
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Stage TinyTapeout project at workspace root
+        run: |
+          mkdir -p src docs
+          cp -a tinytapeout/src/. src/
+          cp -a tinytapeout/docs/. docs/
+          cp tinytapeout/info.yaml info.yaml
+          cp tinytapeout/LICENSE LICENSE
+          cmp rtl/morph_engine_v2.sv src/morph_engine.sv
+
+      - uses: TinyTapeout/tt-gds-action@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+
+
+  physical-signoff:
+    name: Post-route physical signoff
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download LibreLane physical reports
+        uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: .
+
+      - name: Verify applied flow order and physical configuration
+        run: |
+          python3 - <<'PYCFG'
+          import json
+          from pathlib import Path
+
+          root = Path("runs/wokwi")
+          config = json.loads(Path("src/config_merged.json").read_text())
+          expected = {
+              "PNR_SDC_FILE": "dir::morph_pnr.sdc",
+              "SIGNOFF_SDC_FILE": "dir::morph_signoff.sdc",
+              "CTS_SINK_CLUSTERING_SIZE": 4,
+              "CTS_DISTANCE_BETWEEN_BUFFERS": 36,
+              "RUN_POST_GRT_DESIGN_REPAIR": True,
+          }
+          if config.get("CTS_SINK_CLUSTERING_ENABLE") is not None:
+              raise SystemExit("Unexpected CTS auto-clustering override")
+          for key, value in expected.items():
+              if config.get(key) != value:
+                  raise SystemExit(f"{key}: expected {value!r}, got {config.get(key)!r}")
+
+          meta = config.get("meta") or {}
+          expected_substitutions = [
+              ["OpenROAD.RepairDesignPostGRT", None],
+              ["+OpenROAD.RepairAntennas", "OpenROAD.RepairDesignPostGRT"],
+          ]
+          if meta.get("flow") != "Classic":
+              raise SystemExit(f"Expected LibreLane Classic flow, got {meta.get('flow')!r}")
+          if meta.get("substituting_steps") != expected_substitutions:
+              raise SystemExit(
+                  "Unexpected post-antenna flow substitution: "
+                  + repr(meta.get("substituting_steps"))
+              )
+
+          def one_step(suffix):
+              matches = sorted(p for p in root.glob(f"*-{suffix}") if p.is_dir())
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one *-{suffix} stage, found {len(matches)}")
+              return matches[0]
+
+          cts = one_step("openroad-cts")
+          cts_config = json.loads((cts / "config.json").read_text())
+          if cts_config.get("CTS_DISTANCE_BETWEEN_BUFFERS") != 36:
+              raise SystemExit("CTS step did not receive the 36um buffer-distance setting")
+          cts_log = (cts / "openroad-cts.log").read_text()
+          if "-distance_between_buffers 36" not in cts_log:
+              raise SystemExit("OpenROAD CTS did not apply the 36um buffer distance")
+          floorplan = one_step("openroad-floorplan")
+          antenna = one_step("openroad-repairantennas")
+          repair = one_step("openroad-repairdesignpostgrt")
+          detailed = one_step("openroad-detailedrouting")
+          signoff = one_step("openroad-stapostpnr")
+          ordinal = lambda p: int(p.name.split("-", 1)[0])
+          if not (ordinal(antenna) < ordinal(repair) < ordinal(detailed) < ordinal(signoff)):
+              raise SystemExit(
+                  "Required order is RepairAntennas -> RepairDesignPostGRT -> "
+                  "DetailedRouting -> STAPostPNR; got "
+                  + repr([p.name for p in (antenna, repair, detailed, signoff)])
+              )
+
+          repair_config = json.loads((repair / "config.json").read_text())
+          if (repair_config.get("meta") or {}).get("step") != "OpenROAD.RepairDesignPostGRT":
+              raise SystemExit("The post-antenna design-repair stage did not resolve to OpenROAD.RepairDesignPostGRT")
+
+          for filename in ("morph_pnr.sdc", "morph_signoff.sdc"):
+              if not Path("src", filename).is_file():
+                  raise SystemExit(f"Missing SDC file: {filename}")
+          pnr = json.loads((floorplan / "config.json").read_text())
+          pnr_sdc = str(pnr.get("PNR_SDC_FILE") or "").replace("\\", "/")
+          if not pnr_sdc.endswith("morph_pnr.sdc"):
+              raise SystemExit(f"PnR SDC was not applied: {pnr_sdc!r}")
+          signoff_cfg = json.loads((signoff / "config.json").read_text())
+          signoff_sdc = str(signoff_cfg.get("SIGNOFF_SDC_FILE") or "").replace("\\", "/")
+          if not signoff_sdc.endswith("morph_signoff.sdc"):
+              raise SystemExit(f"Signoff SDC was not applied: {signoff_sdc!r}")
+
+          print("CTS4, custom SDCs, and post-antenna fanout-repair ordering verified.")
+          PYCFG
+
+      - name: Enforce final physical signoff reports
+        run: |
+          REPORTS_DIR="$(find runs/wokwi -maxdepth 1 -type d -name '*-openroad-stapostpnr' -print -quit)"
+          test -n "$REPORTS_DIR"
+          python3 scripts/check_physical_signoff.py \
+            --reports-dir "$REPORTS_DIR" \
+            --report-json build/physical-signoff-gate.json
+
+      - name: Publish physical signoff gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-physical-signoff-gate
+          path: build/physical-signoff-gate.json
+          if-no-files-found: warn
+
+  precheck:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+
+  gate-level-test:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Stage TinyTapeout project at workspace root
+        run: |
+          mkdir -p src docs
+          cp -a tinytapeout/src/. src/
+          cp -a tinytapeout/docs/. docs/
+          cp tinytapeout/info.yaml info.yaml
+          cp tinytapeout/LICENSE LICENSE
+
+      - name: Stage root TinyTapeout gate-test harness
+        run: |
+          test ! -e test
+          cp -a tinytapeout/test test
+          test -d test
+          test -f test/Makefile
+          test -f test/requirements.txt
+          test -f test/tb.v
+          test -f test/test.py
+          cmp rtl/morph_engine_v2.sv src/morph_engine.sv
+
+      - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+
+      # The gl_test action installs Icarus 13, cocotb and the IHP cell models
+      # (PDK_ROOT is exported through GITHUB_ENV), and leaves this run's
+      # netlist in test/gate_level_netlist.v.
+      - name: Post-signoff protocols on this run's gate-level netlist
+        shell: bash
+        run: |
+          cd test
+          make clean
+          GATES=yes make COCOTB_TEST_MODULES=test_synthesized_protocols
+          python -m cocotb_tools.check_results results.xml
+
+      - name: Post-signoff protocols on the frozen 1290ce4 signed-off netlist
+        shell: bash
+        run: bash scripts/run_protocol_hardware_tests.sh gl

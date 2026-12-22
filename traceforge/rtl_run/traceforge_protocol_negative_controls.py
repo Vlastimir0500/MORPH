@@ -26,7 +26,7 @@ REQUIRED_FILES = [
     CONTRACT_REL / "i2c_trace_contract_v0.1.json",
     RESULTS_REL,
     Path("rtl/morph_engine_v2.sv"),
-    Path("tinytapeout-template-v2/src/morph_engine.sv"),
+    Path("tinytapeout/src/morph_engine.sv"),
 ]
 
 for rel in REQUIRED_FILES:

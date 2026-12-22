@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WORK))
 
 import traceforge_uart_rtl as uart
-from sim.morph_isa_model_v2 import MorphISAModelV2
+from sim.reference_model import MorphISAModelV2
 
 NOMINAL = int(uart.BIT_PERIOD)
 IDLE = int(uart.IDLE_CYCLES)
@@ -39,7 +39,7 @@ CSV_PATH = RUN_DIR / "boundary_trace_cycles.csv"
 
 RTL = ROOT / "rtl" / "morph_engine_v2.sv"
 SOURCE_TB = WORK / "morph_engine_v2_traceforge_tb.sv"
-FIRMWARE = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+FIRMWARE = ROOT / "protocols" / "uart_rx_a6.hex"
 MIN_REPORT_PATH = REPORTS / "uart_rx_minimized_counterexample.json"
 MIN_VECTOR_PATH = REPORTS / "uart_rx_minimized_counterexample_vectors.hex"
 if not SOURCE_TB.is_file() or not MIN_REPORT_PATH.is_file() or not MIN_VECTOR_PATH.is_file():

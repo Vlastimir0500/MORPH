@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WORK))
 
 import traceforge_uart_rtl as uart
-from sim.morph_isa_model_v2 import MorphISAModelV2
+from sim.reference_model import MorphISAModelV2
 
 NOMINAL = int(uart.BIT_PERIOD)
 IDLE = int(uart.IDLE_CYCLES)
@@ -42,7 +42,7 @@ ISOLATED_TB = RUN_DIR / "morph_engine_v2_traceforge_tb.sv"
 
 rtl = ROOT / "rtl" / "morph_engine_v2.sv"
 source_tb = WORK / "morph_engine_v2_traceforge_tb.sv"
-firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 minimized_report_path = REPORTS / "uart_rx_minimized_counterexample.json"
 minimized_vector_path = REPORTS / "uart_rx_minimized_counterexample_vectors.hex"
 if not source_tb.is_file() or not minimized_report_path.is_file() or not minimized_vector_path.is_file():

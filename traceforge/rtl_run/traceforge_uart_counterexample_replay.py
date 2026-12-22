@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "traceforge" / "reports"
 
-sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(ROOT / "models"))
 sys.path.insert(0, str(WORK))
 
-from morph_isa_model_v2 import MorphISAModelV2
+from reference_model import MorphISAModelV2
 from traceforge_uart_rtl import expected_snapshot, parse_trace, digest
 
 NOMINAL = 436
@@ -49,7 +49,7 @@ def main():
     original_rtl_hash = source["source_hashes"]["production_rtl_sha256"]
 
     rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
     tb = WORK / "morph_engine_v2_traceforge_tb.sv"
 
     current_rtl_hash = digest(rtl)

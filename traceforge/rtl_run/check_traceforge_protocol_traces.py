@@ -172,7 +172,7 @@ check("Fresh Cocotb trace tests passed", all(xml_cases.get(name) == "PASS" for n
 check("Fresh Cocotb suite contains no failures", not xml_failures, xml_failures, [])
 
 rtl = ROOT / "rtl" / "morph_engine_v2.sv"
-engine_copy = ROOT / "tinytapeout-template-v2" / "src" / "morph_engine.sv"
+engine_copy = ROOT / "tinytapeout" / "src" / "morph_engine.sv"
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 rtl_hash = sha256(rtl)

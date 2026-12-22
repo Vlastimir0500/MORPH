@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WORK))
 
 import traceforge_uart_rtl as uart
-from sim.morph_isa_model_v2 import MorphISAModelV2
+from sim.reference_model import MorphISAModelV2
 
 
 def sha256(path: Path) -> str:
@@ -79,7 +79,7 @@ ISOLATED_TB = RUN_DIR / "morph_engine_v2_traceforge_tb.sv"
 
 rtl = ROOT / "rtl" / "morph_engine_v2.sv"
 source_tb = WORK / "morph_engine_v2_traceforge_tb.sv"
-firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 minimized_report_path = REPORTS / "uart_rx_minimized_counterexample.json"
 minimized_report = read_json(minimized_report_path)
 rtl_hash_before = sha256(rtl)

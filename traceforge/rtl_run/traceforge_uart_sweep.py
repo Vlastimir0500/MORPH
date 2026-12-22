@@ -9,7 +9,7 @@ REPORT_DIR = ROOT / "traceforge" / "reports"
 
 sys.path.insert(0, str(WORK))
 from traceforge_uart_rtl import digest, expected_snapshot, parse_trace
-from morph_isa_model_v2 import MorphISAModelV2
+from reference_model import MorphISAModelV2
 
 BIT_PERIOD = 436
 IDLE_CYCLES = 10
@@ -49,7 +49,7 @@ def reversed_byte(value):
 def main():
     rtl = ROOT / "rtl" / "morph_engine_v2.sv"
     tb = WORK / "morph_engine_v2_traceforge_tb.sv"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
 
     program = [
         int(line.strip(), 16)

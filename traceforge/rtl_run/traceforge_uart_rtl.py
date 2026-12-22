@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "traceforge" / "reports"
 
-sys.path.insert(0, str(ROOT / "sim"))
-from morph_isa_model_v2 import MorphISAModelV2, STATE_CODES
+sys.path.insert(0, str(ROOT / "models"))
+from reference_model import MorphISAModelV2, STATE_CODES
 
 BIT_PERIOD = 436
 IDLE_CYCLES = 10
@@ -90,7 +90,7 @@ def main():
 
     rtl = ROOT / "rtl" / "morph_engine_v2.sv"
     tb = WORK / "morph_engine_v2_traceforge_tb.sv"
-    firmware = ROOT / "protocols" / "v2_uart_rx_a6.hex"
+    firmware = ROOT / "protocols" / "uart_rx_a6.hex"
     program = [
         int(line.strip(), 16)
         for line in firmware.read_text().splitlines()
@@ -290,7 +290,7 @@ def main():
 
 
 def source_testbench_path():
-    return ROOT / "sim" / "morph_engine_v2_diff_tb.sv"
+    return ROOT / "tests" / "rtl" / "morph_engine_v2_diff_tb.sv"
 
 
 if __name__ == "__main__":
