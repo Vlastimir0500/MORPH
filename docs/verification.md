@@ -10,9 +10,12 @@ MORPH is checked in layers. Each layer tests a different claim, and none stands 
 | Model against RTL | State and pins match on every cycle | Verilator differential tests | Included above |
 | Top level | Programs run through the real pin interface | cocotb and Icarus Verilog | 31 passed |
 | Synthesized protocols | Pins match the model and a protocol decoder accepts them | cocotb on RTL and on the signed-off netlist | 5 passed on each |
+| Trace contracts | The TraceForge checker accepts valid frames and rejects corrupted ones | unittest | 11 passed |
 | Timing | The cost model holds for every program | Formal, k-induction | 29 assertions proved |
 | Safety | Faults release the pins; output gating holds | Formal, PDR | 2 proved |
 | Layout | Rules, connectivity and timing are clean | LibreLane signoff and Tiny Tapeout precheck | Passed at `1290ce4` |
+
+These are 1,461 test runs in total: 1,409 with pytest, 31 at the top level, 5 protocols on each of two hardware descriptions, and 11 trace contract tests. Formal results are counted separately.
 
 ## Checking the checks
 
@@ -28,7 +31,7 @@ A passing test proves little if it could not have failed.
 
 | Command | Runs |
 |:--|:--|
-| `make test` | pytest: model, compiler, RTL differential |
+| `make test` | pytest (model, compiler, RTL differential) and trace contract tests |
 | `make cocotb` | Top-level cocotb suite |
 | `make protocols` | Synthesized protocols on RTL and on the signed-off netlist |
 | `make formal` | Safety and timing proofs, covers, negative controls |

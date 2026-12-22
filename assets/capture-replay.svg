@@ -26,7 +26,7 @@
 <line x1="390.0" y1="200.0" x2="416.0" y2="200.0" stroke="#67e8f9" stroke-width="1.6" opacity="1.0" marker-end="url(#arrow)"/>
 <line x1="780.0" y1="200.0" x2="806.0" y2="200.0" stroke="#67e8f9" stroke-width="1.6" opacity="1.0" marker-end="url(#arrow)"/>
 <rect x="28.0" y="336.0" width="360.0" height="250.0" rx="8" fill="#151b25" stroke="#0e7490" stroke-width="1.2" opacity="1.0" />
-<text x="42.0" y="361.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#eef3f8" text-anchor="start" letter-spacing="0" opacity="1.0" >4  Firmware (V2 ISA)</text>
+<text x="42.0" y="361.0" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#eef3f8" text-anchor="start" letter-spacing="0" opacity="1.0" >4  Firmware (ISA)</text>
 <text x="48.0" y="390.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >1001   DRIVE 0, 1</text>
 <text x="48.0" y="414.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >3002   WAIT 2</text>
 <text x="48.0" y="438.0" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#c9d1db" text-anchor="start" letter-spacing="0" opacity="1.0" >1000   DRIVE 0, 0</text>

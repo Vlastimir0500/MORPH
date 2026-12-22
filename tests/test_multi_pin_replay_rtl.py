@@ -1,4 +1,4 @@
-"""MORPH generated multi-pin firmware vs production V2 RTL per cycle."""
+"""MORPH generated multi-pin firmware vs production RTL per cycle."""
 from __future__ import annotations
 
 import json
@@ -21,8 +21,8 @@ import test_rtl_differential as rtl_diff
 def rtl_harness():
     if shutil.which("verilator") is None:
         pytest.fail("MORPH RTL comparison requires Verilator")
-    rtl_diff.RTLComparisonV2Tests.setUpClass()
-    return rtl_diff.RTLComparisonV2Tests(methodName="test_drive_wait_release_halt")
+    rtl_diff.RTLComparisonTests.setUpClass()
+    return rtl_diff.RTLComparisonTests(methodName="test_drive_wait_release_halt")
 
 
 @pytest.mark.parametrize("kind", ["capture", "spi"])

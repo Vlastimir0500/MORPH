@@ -175,7 +175,7 @@ class Qualification:
     def contract_gate(self) -> dict[str, Any]:
         contract = self.root / "protocols" / "edge_timed_release.contract.json"
         if not contract.is_file():
-            raise RuntimeError(f"Missing V2 contract: {contract}")
+            raise RuntimeError(f"Missing contract: {contract}")
         report = self.build_dir / "edge_timed_release.contract-report.json"
         assembly = self.build_dir / "edge_timed_release.generated.morph"
         details = self.command(
@@ -190,7 +190,7 @@ class Qualification:
             raise RuntimeError("Contract compiler returned success but emitted no report")
         payload = json.loads(report.read_text(encoding="utf-8"))
         if payload.get("status") != "PASS":
-            raise RuntimeError("V2 temporal contract report is not PASS")
+            raise RuntimeError("temporal contract report is not PASS")
         details.update({"report": str(report.relative_to(self.root)), "contract_status": payload.get("status")})
         return details
 
@@ -559,7 +559,7 @@ class Qualification:
         report = {
             "schema_version": 1,
             "project": "MORPH",
-            "qualification_profile": "V2 full engineering qualification / CTS4",
+            "qualification_profile": "full engineering qualification / CTS4",
             "overall_status": overall,
             "started_at": self.started,
             "finished_at": self.utc_now(),
@@ -629,7 +629,7 @@ def main() -> int:
     runner = Qualification(root, args)
 
     runner.stage("CTS4 and custom-SDC source configuration", runner.configuration_gate)
-    runner.stage("V2 temporal contract compilation and verification", runner.contract_gate)
+    runner.stage("temporal contract compilation and verification", runner.contract_gate)
     runner.stage("Python model / assembler / RTL differential regression", runner.python_regression)
     runner.stage("TinyTapeout RTL Cocotb regression", runner.cocotb_regression)
     runner.stage("Yosys synthesis and structural CDC qualification", runner.yosys_and_cdc)

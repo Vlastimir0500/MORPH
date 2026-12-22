@@ -9,7 +9,7 @@ REPORT_DIR = ROOT / "traceforge" / "reports"
 
 sys.path.insert(0, str(WORK))
 from traceforge_uart_rtl import digest, expected_snapshot, parse_trace
-from reference_model import MorphISAModelV2
+from reference_model import MorphISAModel
 
 BIT_PERIOD = 436
 IDLE_CYCLES = 10
@@ -110,7 +110,7 @@ def main():
             "".join(f"{value:02x}\n" for value in pins)
         )
 
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(program)
         expected = [expected_snapshot(model.step(rst_n=False, pin_in=0))]
         expected.extend(expected_snapshot(model.step(pin_in=value)) for value in pins)
@@ -225,7 +225,7 @@ def main():
         f"- Total cases: {len(results)}",
         f"- Passed: {report['summary']['passed']}",
         f"- Failed: {len(report['summary']['failed'])}",
-        "- RTL compared cycle by cycle against `MorphISAModelV2`.",
+        "- RTL compared cycle by cycle against `MorphISAModel`.",
         "- Timing variations are exploratory; their payload results are recorded, not assumed.",
         "",
         "| Case | RTL/model | Decoded | Pin-7 error | Contract | Result |",

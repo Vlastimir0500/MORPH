@@ -1,6 +1,6 @@
 # Architecture
 
-MORPH has two layers. The hardware is a small engine that executes timed pin operations. The toolchain turns protocol timing into programs for it.
+MORPH is a programmable temporal hardware architecture: its programs state when things happen as well as what happens. It has two layers. The hardware is a small engine that executes timed pin operations. The toolchain turns protocol timing into programs for it.
 
 ```text
  datasheet windows (ns) ─┐

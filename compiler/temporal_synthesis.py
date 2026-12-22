@@ -1,6 +1,6 @@
 """MORPH Temporal Analyzer and Parametric Timing Synthesizer (MTA).
 
-This module answers three questions about a MORPH V2 firmware image without
+This module answers three questions about a MORPH firmware image without
 running RTL:
 
 1. *Analysis*: on every feasible control path, at which exact clock cycle does
@@ -1063,7 +1063,7 @@ def synthesize(template_source: str, spec: dict, clock_hz: Optional[float] = Non
             "spec": spec,
             "resource": resource,
             "status": "INFEASIBLE",
-            "reason": f"template needs {tpl.length} instruction words; MORPH V2 memory holds {PROGRAM_DEPTH}",
+            "reason": f"template needs {tpl.length} instruction words; MORPH memory holds {PROGRAM_DEPTH}",
         }
     words0 = tpl.words()
     explorer = Explorer(words0, tpl, limits)
@@ -1201,10 +1201,10 @@ def observe_events(words, tpl: Optional[Template], environment=None, max_cycles=
     analyzer (EXEC cycle; EDGE tags at the stimulus cycle = next EXEC - 4) and
     ``exec_log`` lists ``(cycle, address)`` for every executed instruction.
     """
-    from reference_model import MorphISAModelV2
+    from reference_model import MorphISAModel
 
     tags_at = tpl.tags if tpl else {}
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(list(words))
 
     def pin_value(cycle):
@@ -1273,7 +1273,7 @@ def check_certificate(cert: dict, stimuli: Optional[List[List[int]]] = None) -> 
     INFEASIBLE: re-checks by brute-force enumeration that the core has no
     integer solution over the parameter domains.
     """
-    from reference_model import MorphISAModelV2
+    from reference_model import MorphISAModel
 
     status = cert["status"]
     if status == "INFEASIBLE":

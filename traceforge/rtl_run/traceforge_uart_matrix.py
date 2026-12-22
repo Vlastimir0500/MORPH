@@ -12,7 +12,7 @@ REPORT_DIR = ROOT / "traceforge" / "reports"
 sys.path.insert(0, str(ROOT / "models"))
 sys.path.insert(0, str(WORK))
 
-from reference_model import MorphISAModelV2
+from reference_model import MorphISAModel
 from traceforge_uart_rtl import digest, expected_snapshot, parse_trace
 
 PAYLOADS = [0x00, 0xFF, 0x55, 0x3C, 0x81, 0x7E, 0xA5, 0xA6]
@@ -90,7 +90,7 @@ def main():
             pins = build_frame(payload, period)
             vector_file.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-            model = MorphISAModelV2()
+            model = MorphISAModel()
             model.load_program(program)
             expected = [expected_snapshot(model.step(rst_n=False, pin_in=0))]
             expected.extend(expected_snapshot(model.step(pin_in=pin)) for pin in pins)

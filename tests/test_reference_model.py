@@ -6,19 +6,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "compiler"))
 sys.path.insert(0, str(ROOT / "models"))
 from assembler import assemble
-from reference_model import MorphISAModelV2
+from reference_model import MorphISAModel
 
 
-class ISAModelV2Tests(unittest.TestCase):
+class ISAModelTests(unittest.TestCase):
     def make_model(self, source, initial_pin=0):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(assemble(source))
         for _ in range(3):
             model.step(rst_n=False, pin_in=initial_pin)
         return model
 
     def test_two_stage_input_synchronizer_latency(self):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.step(rst_n=False, pin_in=0)
 
         model.step(pin_in=0x04)
@@ -138,7 +138,7 @@ class ISAModelV2Tests(unittest.TestCase):
         self.assertEqual(model.state, "HALT")
 
     def test_invalid_counted_loop_faults_and_releases_outputs(self):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program([0x1101, 0x9041])
         model.step(rst_n=False)
         self.run_cycles(model, 8)
@@ -194,7 +194,7 @@ class ISAModelV2Tests(unittest.TestCase):
         )
         for word in invalid_words:
             with self.subTest(word=f"0x{word:04X}"):
-                model = MorphISAModelV2()
+                model = MorphISAModel()
                 model.load_program([0x1001, word])
                 model.step(rst_n=False)
                 self.run_cycles(model, 8)
@@ -203,7 +203,7 @@ class ISAModelV2Tests(unittest.TestCase):
                 self.assertEqual(model.state, "HALT")
 
     def test_invalid_opcode_faults_and_releases_outputs(self):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program([0x1101, 0xD000])
         model.step(rst_n=False)
         self.run_cycles(model, 6)
@@ -212,7 +212,7 @@ class ISAModelV2Tests(unittest.TestCase):
         self.assertEqual(model.state, "HALT")
 
     def test_invalid_pin_selector_faults(self):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program([0x1801])
         model.step(rst_n=False)
         self.run_cycles(model, 3)
@@ -246,12 +246,12 @@ class ISAModelV2Tests(unittest.TestCase):
         self.assertEqual(model.pin_sync_2, 0x00)
 
     def test_program_depth_enforced(self):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         with self.assertRaises(ValueError):
             model.load_program([0] * 65)
 
     def test_program_word_width_enforced(self):
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         with self.assertRaises(ValueError):
             model.load_program([0x10000])
 
@@ -275,7 +275,7 @@ class ISAModelV2Tests(unittest.TestCase):
                 if mask & (1 << bit):
                     word = (opcode << 12) | (1 << bit)
                     with self.subTest(opcode=opcode, bit=bit, word=f"0x{word:04X}"):
-                        model = MorphISAModelV2()
+                        model = MorphISAModel()
                         model.load_program([0x1001, word])
                         model.step(rst_n=False)
                         self.run_cycles(model, 8)
@@ -289,7 +289,7 @@ class ISAModelV2Tests(unittest.TestCase):
             for selector in range(8, 16):
                 word = (opcode << 12) | (selector << 8)
                 with self.subTest(opcode=opcode, selector=selector, word=f"0x{word:04X}"):
-                    model = MorphISAModelV2()
+                    model = MorphISAModel()
                     model.load_program([0x1001, word])
                     model.step(rst_n=False)
                     model.step()
@@ -308,7 +308,7 @@ class ISAModelV2Tests(unittest.TestCase):
         )
         for word in invalid_loop_words:
             with self.subTest(word=f"0x{word:04X}"):
-                model = MorphISAModelV2()
+                model = MorphISAModel()
                 model.load_program([0x1001, word])
                 model.step(rst_n=False)
                 self.run_cycles(model, 8)

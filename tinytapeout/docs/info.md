@@ -41,12 +41,12 @@ contain any particular instruction after power-up**: load the program before
 running each time the tile is powered up or reselected.
 
 The external protocol inputs pass through two sequential synchronizer flip-flops
-before the V2 `SAMPLE` and edge-detection logic uses them. This is a digital
+before the `SAMPLE` and edge-detection logic uses them. This is a digital
 synchronizer model, **not** a characterized metastability/MTBF guarantee.
 
 ### Instruction set
 
-The implemented V2 opcodes are `HALT`, `DRIVE`, `SAMPLE`, `WAIT`, `EDGE`,
+The implemented opcodes are `HALT`, `DRIVE`, `SAMPLE`, `WAIT`, `EDGE`,
 `SHIFT`, `BRANCH`, `RELEASE`, `BRANCH_SAMPLE`, `LOOP`, `LOAD_IMM`, `OD_SHIFT`,
 and `DRIVE_SHIFT`. Canonical reserved bits must be zero; invalid encodings,
 unsupported opcodes and bounded-edge timeouts enter a fault state and disable
@@ -59,7 +59,7 @@ programs, and I2C write/address-probe programs. WS2812B, DMX512 (logic level),
 hardware. Protocol support and timing
 assertions are limited to the included executable models/tests, not universal
 protocol compliance. The restricted typed temporal-contract compiler covers
-only the documented V2 contract slice.
+only the documented contract slice.
 
 ## How to test
 

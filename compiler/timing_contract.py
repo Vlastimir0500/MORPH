@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "compiler"))
 sys.path.insert(0, str(ROOT / "models"))
 
 from assembler import AssemblyError, OPCODES, assemble, disassemble
-from reference_model import MorphISAModelV2
+from reference_model import MorphISAModel
 
 
 class ContractError(ValueError):
@@ -45,7 +45,7 @@ def validate_contract(contract):
     if unknown:
         raise ContractError("unsupported contract fields: " + ", ".join(unknown))
     if contract["schema_version"] != 2:
-        raise ContractError("schema_version must be 2 for the V2 ISA")
+        raise ContractError("schema_version must be 2 for the ISA")
     if not isinstance(contract["name"], str) or not contract["name"].strip():
         raise ContractError("name must be a non-empty string")
 
@@ -86,7 +86,7 @@ def validate_contract(contract):
             "halt": {"op"},
         }.get(op)
         if fields is None:
-            raise ContractError(f"{prefix}.op '{op}' is unsupported by the restricted V2 contract compiler")
+            raise ContractError(f"{prefix}.op '{op}' is unsupported by the restricted contract compiler")
         if set(operation) != fields:
             raise ContractError(f"{prefix} fields must be exactly: {', '.join(sorted(fields))}")
         if op in ("drive", "wait_edge", "release", "sample"):
@@ -150,7 +150,7 @@ def validate_contract(contract):
         for field, value in final.items():
             if field == "state":
                 if not isinstance(value, str) or value not in VALID_STATES:
-                    raise ContractError(f"{prefix}.expect.final.state is not a valid V2 state")
+                    raise ContractError(f"{prefix}.expect.final.state is not a valid state")
             elif field in ("fault", "timed_out"):
                 if not isinstance(value, bool):
                     raise ContractError(f"{prefix}.expect.final.{field} must be a boolean")
@@ -196,7 +196,7 @@ def _collect_signals(snapshot):
 
 
 def _run_scenario(words, scenario):
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(words)
     reset_snapshot = model.step(rst_n=False, pin_in=0)
     previous = _collect_signals(reset_snapshot)
@@ -264,7 +264,7 @@ def verify_contract(contract, contract_name="<memory>"):
         words = assemble(source)
         instructions = disassemble(words)
     except AssemblyError as exc:
-        raise ContractError(f"V2 assembly failed: {exc}") from exc
+        raise ContractError(f"assembly failed: {exc}") from exc
 
     limits = contract["limits"]
     required = contract["requirements"]["required_mnemonics"]
@@ -336,15 +336,15 @@ def run_contract(contract_path, output=None, assembly_output=None):
         assembly_path.parent.mkdir(parents=True, exist_ok=True)
         assembly_path.write_text(report["generated_source"], encoding="utf-8")
         report["generated_source_path"] = str(assembly_path)
-    destination = Path(output) if output else ROOT / "reports" / f"{contract['name']}.v2-contract-report.json"
+    destination = Path(output) if output else ROOT / "reports" / f"{contract['name']}.contract-report.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report, destination
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compile and validate a restricted MORPH V2 temporal contract")
-    parser.add_argument("contract", help="path to a V2 JSON protocol contract")
+    parser = argparse.ArgumentParser(description="Compile and validate a restricted MORPH temporal contract")
+    parser.add_argument("contract", help="path to a JSON protocol contract")
     parser.add_argument("-o", "--output", help="optional JSON report path")
     parser.add_argument("-a", "--assembly-output", help="optional generated MORPH assembly path")
     args = parser.parse_args()

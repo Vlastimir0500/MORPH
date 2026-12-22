@@ -17,7 +17,7 @@ from brand import (ASSETS, CYAN, CYAN_DEEP, CYAN_SOFT, GRAPHITE, GRAPHITE_2, OBS
 
 sys.path[:0] = [str(ROOT / "compiler"), str(ROOT / "models")]
 
-from reference_model import MorphISAModelV2  # noqa: E402
+from reference_model import MorphISAModel  # noqa: E402
 from deterministic_replay import capture_to_ir, compile_and_verify  # noqa: E402
 from trace_decoder import decode_capture  # noqa: E402
 
@@ -108,7 +108,7 @@ def architecture():
 
     # asic side
     s.rect(484, 96, 688, 676, fill=PANEL, stroke=CYAN, sw=1.4, rx=12)
-    s.text(504, 126, "FROZEN ASIC · MORPH V2 TOP CELL", 12, CYAN, 700, spacing=2)
+    s.text(504, 126, "MORPH ASIC · SIGNED-OFF LAYOUT", 12, CYAN, 700, spacing=2)
     s.text(504, 146, "IHP SG13CMOS5L · Tiny Tapeout 8×4 tiles · 50 MHz · signed off 2026-11-20", 12.5, STEEL)
     A, B, W = 504, 842, 310
 
@@ -170,7 +170,7 @@ class Cycle:
 
 
 def model_trace(words, cycles=40, halt_tail=1):
-    m = MorphISAModelV2()
+    m = MorphISAModel()
     m.load_program(words)
     prev = m.step(rst_n=False)
     out, tail = [], 0
@@ -308,8 +308,8 @@ KIND = {"op": (CYAN_DEEP, WHITE), "pin": (VIOLET_DEEP, WHITE), "imm": ("#164e63"
 def instruction_encoding():
     rows = len(ISA)
     rh, top = 40, 150
-    s = Svg(1200, top + rows * rh + 90, "MORPH V2 instruction encoding",
-            "All 13 opcodes of the 16-bit MORPH V2 instruction word with field positions, reserved bits "
+    s = Svg(1200, top + rows * rh + 90, "MORPH instruction encoding",
+            "All 13 opcodes of the 16-bit MORPH instruction word with field positions, reserved bits "
             "that must be zero, and the cycle cost of each instruction.")
     s.frame("Instruction set", "16-bit words, 4-bit opcode, reserved bits must be zero (a set reserved bit faults)")
     bx, bw = 250, 52
@@ -468,7 +468,7 @@ def capture_replay():
     s.arrow(390, 200, 416, 200, CYAN_SOFT)
     s.arrow(780, 200, 806, 200, CYAN_SOFT)
     # 4 firmware
-    box(s, 28, 336, 360, 250, "4  Firmware (V2 ISA)", [], stroke=CYAN_DEEP)
+    box(s, 28, 336, 360, 250, "4  Firmware (ISA)", [], stroke=CYAN_DEEP)
     for i, (a_, h_) in enumerate(zip(asm, hexw)):
         s.text(48, 390 + i * 24, f"{h_}   {a_}", 12.5, SILVER, mono=True)
     s.text(48, 572, f"{len(hexw)} words · WAIT 2 = 4 cycles, + DRIVE 2 = gap 6", 12, STEEL)

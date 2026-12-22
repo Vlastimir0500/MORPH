@@ -1180,7 +1180,7 @@ async def run_capture_challenge(dut, spec):
     levels = spec["initial_levels"]
     last_cycle = 0
     for i, event in enumerate(spec["events"]):
-        assert not i or event["cycle"] > last_cycle, "No coincident edges in supported V2 profile"
+        assert not i or event["cycle"] > last_cycle, "No coincident edges in supported profile"
         if i:
             await ClockCycles(dut.clk, event["cycle"] - last_cycle)
             await Timer(1, unit="ns")

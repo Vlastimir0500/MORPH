@@ -18,7 +18,7 @@ from brand import (AMBER, ASSETS, CYAN, CYAN_DEEP, GRAPHITE, OBSIDIAN, PANEL, RO
 
 sys.path[:0] = [str(ROOT / "models"), str(ROOT / "compiler")]
 
-from reference_model import MorphISAModelV2  # noqa: E402
+from reference_model import MorphISAModel  # noqa: E402
 from protocol_decoders import OneWireSlave  # noqa: E402
 
 CLOCK = 50_000_000
@@ -30,7 +30,7 @@ def words_of(rel):
 
 def run_pins(words, limit=400_000, tail=40):
     """Per-cycle (oe, out) bytes after each clock edge, until HALT + tail."""
-    m = MorphISAModelV2()
+    m = MorphISAModel()
     m.load_program(words)
     m.step(rst_n=False)
     trace, halted = [], None
@@ -46,7 +46,7 @@ def run_pins(words, limit=400_000, tail=40):
 
 def run_onewire(words, limit=200_000):
     """Open-drain line with the reactive slave; returns (line levels, slave-low mask)."""
-    m = MorphISAModelV2()
+    m = MorphISAModel()
     m.load_program(words)
     m.step(rst_n=False)
     slave = OneWireSlave(CLOCK, rom=(0x28,))

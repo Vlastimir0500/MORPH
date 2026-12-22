@@ -71,7 +71,7 @@ def test_signoff_gate_passes_all_corners_when_clean(tmp_path):
     assert result["failures"] == []
 
 
-def test_signoff_gate_rejects_final_fanout_violation(tmp_path):
+def test_signoff_gate_rejects_routed_fanout_violation(tmp_path):
     result = check_signoff_directory(_make_reports(tmp_path, fanout=1))
     assert result["status"] == "FAIL"
     assert any("max_fanout violations = 1" in item for item in result["failures"])

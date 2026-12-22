@@ -2,7 +2,7 @@
 
 No device/hardware interface is claimed. The first observed transition is
 retimed to the first DRIVE, and only the relative gaps are guaranteed by the
-V2 reference-model checker. Unsupported schedules fail closed.
+reference-model checker. Unsupported schedules fail closed.
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def validate_ir(ir: dict) -> None:
         raise ReplayError(f"unsupported schema: {ir['schema']!r}")
     require_int(ir["clock_hz"], "clock_hz", 1, 1_000_000_000)
     if ir["clock_hz"] != CLOCK_HZ:
-        raise ReplayError(f"clock mismatch: this V2 profile requires {CLOCK_HZ} Hz")
+        raise ReplayError(f"clock mismatch: this profile requires {CLOCK_HZ} Hz")
     require_int(ir["pin"], "pin", 0, 7)
     events = ir["events"]
     if not isinstance(events, list) or not 1 <= len(events) <= MAX_EVENTS:
@@ -102,7 +102,7 @@ def wait_instructions(gap: int) -> list[str]:
     if gap == 2:
         return []
     if gap in (1, 3):
-        raise ReplayError(f"unrepresentable {gap}-cycle gap on single-issue V2")
+        raise ReplayError(f"unrepresentable {gap}-cycle gap on single-issue engine")
     remain = gap - 2
     commands = []
     while remain:
@@ -129,7 +129,7 @@ def compile_ir(ir: dict) -> tuple[str, list[int]]:
         previous_cycle = event["cycle"]
     commands.extend([f"RELEASE {pin}", "HALT"])
     if len(commands) > MAX_PROGRAM_WORDS:
-        raise ReplayError(f"replay requires {len(commands)} words, V2 has only 64")
+        raise ReplayError(f"replay requires {len(commands)} words, memory holds 64")
     source = "\n".join(commands) + "\n"
     try:
         words = assemble(source)
@@ -141,17 +141,17 @@ def compile_ir(ir: dict) -> tuple[str, list[int]]:
 
 
 def verify_with_model(ir: dict, words: list[int]) -> dict:
-    """Independent behavioral check of schedule against the V2 cycle model."""
+    """Independent behavioral check of schedule against the cycle model."""
     validate_ir(ir)
     # The model is provided by the existing repository at run time, not by this kit.
     sim_dir = Path(__file__).resolve().parents[1] / "models"
     if str(sim_dir) not in sys.path:
         sys.path.insert(0, str(sim_dir))
-    from reference_model import MorphISAModelV2
+    from reference_model import MorphISAModel
 
     pin = ir["pin"]
     bit = 1 << pin
-    engine = MorphISAModelV2()
+    engine = MorphISAModel()
     engine.load_program(words)
     engine.step(rst_n=False)
     observed = []
@@ -164,10 +164,10 @@ def verify_with_model(ir: dict, words: list[int]) -> dict:
     for _ in range(limit):
         snapshot = engine.step(rst_n=True)
         if snapshot.fault:
-            raise ReplayError("V2 model entered a fault state during replay")
+            raise ReplayError("model entered a fault state during replay")
         if snapshot.executed == "DRIVE":
             if not (snapshot.pin_oe & bit):
-                raise ReplayError("V2 model drove without enabling the output")
+                raise ReplayError("model drove without enabling the output")
             observed.append({"cycle": snapshot.cycle,
                              "value": int(bool(snapshot.pin_out & bit))})
         if snapshot.executed == "RELEASE":
@@ -176,9 +176,9 @@ def verify_with_model(ir: dict, words: list[int]) -> dict:
             halted = True
             break
     if not halted or not released:
-        raise ReplayError("V2 model failed to halt after releasing selected pin")
+        raise ReplayError("model failed to halt after releasing selected pin")
     if len(observed) != len(ir["events"]):
-        raise ReplayError(f"V2 model issued {len(observed)} DRIVE events, expected {len(ir['events'])}")
+        raise ReplayError(f"model issued {len(observed)} DRIVE events, expected {len(ir['events'])}")
     first = observed[0]["cycle"]
     relative = [{"cycle": row["cycle"] - first, "value": row["value"]}
                 for row in observed]
@@ -241,7 +241,7 @@ def main() -> None:
             ("replay.report.json", json.dumps(result["report"], indent=2) + "\n"),
         ]:
             (args.output_dir / name).write_text(contents, encoding="utf-8")
-        print(f"VERIFIED V2 MODEL TIMING: {len(result['ir']['events'])} events / "
+        print(f"VERIFIED MODEL TIMING: {len(result['ir']['events'])} events / "
               f"{result['report']['instruction_count']} words")
         print(f"Outputs: {args.output_dir}")
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:

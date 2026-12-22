@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WORK))
 
 import traceforge_uart_rtl as uart
-from sim.reference_model import MorphISAModelV2
+from sim.reference_model import MorphISAModel
 
 
 def sha256(path: Path) -> str:
@@ -69,7 +69,7 @@ TAIL = int(uart.TAIL_CYCLES)
 PAYLOAD = 0x00
 GRID = list(range(-80, 81, 8))
 RUN_ID = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"_{os.getpid()}"
-RUN_DIR = WORK / f"uart_symbol_sweep_v0_1_{RUN_ID}"
+RUN_DIR = WORK / f"uart_symbol_sweep_{RUN_ID}"
 RUN_DIR.mkdir(parents=True, exist_ok=False)
 BUILD_DIR = RUN_DIR / "obj_dir"
 BUILD_DIR.mkdir()
@@ -128,7 +128,7 @@ def evaluate(context: str, symbol_index: int | None, varied_offset: int | None, 
     PROGRAM_FILE.write_text("".join(f"{word:04x}\n" for word in program + [0] * (64 - len(program))))
     VECTOR_FILE.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(program)
     expected = [uart.expected_snapshot(model.step(rst_n=False, pin_in=0))]
     expected.extend(uart.expected_snapshot(model.step(pin_in=pin)) for pin in pins)
@@ -307,8 +307,8 @@ report = {
     "cases": cases,
 }
 
-report_json = REPORTS / f"uart_symbol_sweep_v0_1_{RUN_ID}.json"
-report_md = REPORTS / f"uart_symbol_sweep_v0_1_{RUN_ID}.md"
+report_json = REPORTS / f"uart_symbol_sweep_{RUN_ID}.json"
+report_md = REPORTS / f"uart_symbol_sweep_{RUN_ID}.md"
 report_json.write_text(json.dumps(report, indent=2) + "\n")
 lines = [
     "# TRACEFORGE â€” UART Symbol Timing Sensitivity v0.1",

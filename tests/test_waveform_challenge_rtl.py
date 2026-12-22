@@ -1,4 +1,4 @@
-"""new unfamiliar-pattern replay vs V2 production RTL, cycle by cycle."""
+"""new unfamiliar-pattern replay vs production RTL, cycle by cycle."""
 from __future__ import annotations
 
 import shutil
@@ -21,8 +21,8 @@ import test_rtl_differential as rtl_diff
 def rtl_harness():
     if not shutil.which("verilator"):
         pytest.fail("Protocol Zero RTL verification requires Verilator; no skip")
-    rtl_diff.RTLComparisonV2Tests.setUpClass()
-    return rtl_diff.RTLComparisonV2Tests(methodName="test_drive_wait_release_halt")
+    rtl_diff.RTLComparisonTests.setUpClass()
+    return rtl_diff.RTLComparisonTests(methodName="test_drive_wait_release_halt")
 
 
 @pytest.mark.parametrize("seed", [0x5EED17, 0xB105D, 0x21])

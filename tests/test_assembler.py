@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "compiler"))
 from assembler import AssemblyError, assemble, disassemble
 
 
-class AssemblerV2Tests(unittest.TestCase):
+class AssemblerTests(unittest.TestCase):
     def test_expected_encodings(self):
         source = """
         DRIVE 3, 1

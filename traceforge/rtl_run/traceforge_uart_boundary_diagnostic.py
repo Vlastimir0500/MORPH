@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WORK))
 
 import traceforge_uart_rtl as uart
-from sim.reference_model import MorphISAModelV2
+from sim.reference_model import MorphISAModel
 
 NOMINAL = int(uart.BIT_PERIOD)
 IDLE = int(uart.IDLE_CYCLES)
@@ -28,7 +28,7 @@ LOW_RUN_NOMINAL = 9 * NOMINAL
 DELTAS = [-218, -217, -216, -215, -214, -213, 0]
 PAYLOAD = 0x00
 RUN_ID = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"_{os.getpid()}"
-RUN_DIR = WORK / f"uart_boundary_diagnostic_v0_1_{RUN_ID}"
+RUN_DIR = WORK / f"uart_boundary_diagnostic_{RUN_ID}"
 RUN_DIR.mkdir(parents=True, exist_ok=False)
 BUILD_DIR = RUN_DIR / "obj_dir"
 BUILD_DIR.mkdir()
@@ -107,7 +107,7 @@ def evaluate(delta: int) -> dict:
     PROGRAM_FILE.write_text("".join(f"{word:04x}\n" for word in PROGRAM + [0] * (64 - len(PROGRAM))))
     VECTOR_FILE.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(PROGRAM)
     expected = [uart.expected_snapshot(model.step(rst_n=False, pin_in=0))]
     expected.extend(uart.expected_snapshot(model.step(pin_in=pin)) for pin in pins)
@@ -282,8 +282,8 @@ report = {
     "cycle_trace_csv": str(CSV_PATH),
     "cases": all_cases,
 }
-json_path = REPORTS / f"uart_boundary_diagnostic_v0_1_{RUN_ID}.json"
-md_path = REPORTS / f"uart_boundary_diagnostic_v0_1_{RUN_ID}.md"
+json_path = REPORTS / f"uart_boundary_diagnostic_{RUN_ID}.json"
+md_path = REPORTS / f"uart_boundary_diagnostic_{RUN_ID}.md"
 json_path.write_text(json.dumps(report, indent=2) + "\n")
 
 lines = [

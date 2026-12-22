@@ -1,6 +1,6 @@
 """MORPH exact-cycle, fail-closed multi-pin capture-to-replay compiler.
 
-Runs on the host against the *unchanged* MORPH V2 ISA. No atomic multi-pin
+Runs on the host against the *unchanged* MORPH ISA. No atomic multi-pin
 output instruction is claimed. Captures with simultaneous selected-pin edges,
 impossible inter-DRIVE timing, or inconsistent masks are rejected.
 """
@@ -44,7 +44,7 @@ def validate_multi_ir(ir: Any) -> None:
     if ir["schema"] != SCHEMA:
         raise ReplayError(f"unsupported multi-pin IR schema: {ir['schema']!r}")
     if _integer(ir["clock_hz"], "clock_hz", 1, 1_000_000_000) != CLOCK_HZ:
-        raise ReplayError(f"V2 replay requires clock_hz={CLOCK_HZ}")
+        raise ReplayError(f"replay requires clock_hz={CLOCK_HZ}")
     pins = _pins(ir["pins"])
     events = ir["events"]
     if not isinstance(events, list) or not 1 <= len(events) <= 61:
@@ -64,8 +64,8 @@ def validate_multi_ir(ir: Any) -> None:
             raise ReplayError("first selected event must occur at relative cycle 0")
         if previous_cycle is not None:
             if cycle <= previous_cycle:
-                raise ReplayError("simultaneous or non-increasing selected-pin events are unsupported by V2")
-            # V2 FETCH/EXEC is single issue; WAIT instructions add 2..257 cycles.
+                raise ReplayError("simultaneous or non-increasing selected-pin events are unsupported by the engine")
+            # FETCH/EXEC is single issue; WAIT instructions add 2..257 cycles.
             # The scheduler cannot reproduce gaps of 1 or 3 clock cycles.
             wait_instructions(cycle - previous_cycle)
         if pin in values and values[pin] == value:
@@ -135,7 +135,7 @@ def compile_multi_ir(ir: dict) -> tuple[str, list[int]]:
         commands.append(f"RELEASE {pin}")
     commands.append("HALT")
     if len(commands) > MAX_WORDS:
-        raise ReplayError(f"replay requires {len(commands)} words, V2 capacity is {MAX_WORDS}")
+        raise ReplayError(f"replay requires {len(commands)} words, capacity is {MAX_WORDS}")
     source = "\n".join(commands) + "\n"
     try:
         words = assemble(source)
@@ -147,16 +147,16 @@ def compile_multi_ir(ir: dict) -> tuple[str, list[int]]:
 
 
 def verify_multi_model(ir: dict, words: list[int]) -> dict:
-    """Compare every scheduled DRIVE against the production V2 reference model."""
+    """Compare every scheduled DRIVE against the production reference model."""
     validate_multi_ir(ir)
     sim_dir = Path(__file__).resolve().parents[1] / "models"
     if str(sim_dir) not in sys.path:
         sys.path.insert(0, str(sim_dir))
-    from reference_model import MorphISAModelV2
+    from reference_model import MorphISAModel
 
     expected = ir["events"]
     selected_mask = sum(1 << pin for pin in ir["pins"])
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(words)
     model.step(rst_n=False, pin_in=0)
     observed: list[dict[str, int]] = []
@@ -228,7 +228,7 @@ def compile_and_verify_multi(ir: dict) -> dict:
         "pins": ir["pins"], "expected_relative_cycles": ir["events"],
         "verification": verification,
         "limitations": [
-            "single-issue V2 cannot reproduce simultaneous pin transitions",
+            "single-issue engine cannot reproduce simultaneous pin transitions",
             "exact inter-DRIVE gaps of 1 or 3 cycles are unsupported",
             "capture records only eight events and drops transitions while readback is active",
             "output-enable activation/release are not input edge equivalents",
@@ -241,7 +241,7 @@ def compile_and_verify_multi(ir: dict) -> dict:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="MORPH exact multi-pin replay compiler (V2 profile)")
+    p = argparse.ArgumentParser(description="MORPH exact multi-pin replay compiler (profile)")
     p.add_argument("source", type=Path, help="raw capture JSON or multi-pin IR JSON")
     p.add_argument("--pins", nargs="+", type=int, help="selected ascending pins when source is raw capture")
     p.add_argument("--output-dir", type=Path, default=Path("build/multi-pin-replay"))
@@ -266,7 +266,7 @@ def main() -> None:
         }
         for name, contents in outputs.items():
             (a.output_dir / name).write_text(contents, encoding="utf-8")
-        print(f"MULTI-PIN V2 MODEL VERIFIED: {len(ir['events'])} events / "
+        print(f"MULTI-PIN MODEL VERIFIED: {len(ir['events'])} events / "
               f"{result['report']['instruction_count']} words / pins={ir['pins']}")
         print(f"Artifacts: {a.output_dir}")
     except (OSError, TypeError, KeyError, ValueError, json.JSONDecodeError) as exc:

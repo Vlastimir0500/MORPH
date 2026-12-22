@@ -131,7 +131,7 @@ def test_ten_mbit_manchester_is_rejected_at_50mhz_with_certificate():
 
 def test_simultaneous_two_pin_transition_is_rejected():
     """USB-style differential pairs need both lines to change together.
-    MORPH V2 changes at most one pin per instruction (theorem T2)."""
+    MORPH changes at most one pin per instruction (theorem T2)."""
     tpl = "DRIVE 0, 1 ; @dp\nWAIT {w}\nDRIVE 1, 0 ; @dm\nHALT\n"
     cert = synthesize(tpl, {"name": "diff", "constraints": [{"from": "dp", "to": "dm", "min": 0, "max": 1}]})
     assert cert["status"] == "INFEASIBLE"

@@ -10,7 +10,7 @@ WORK = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "traceforge" / "reports"
 
 sys.path.insert(0, str(ROOT / "models"))
-from reference_model import MorphISAModelV2, STATE_CODES
+from reference_model import MorphISAModel, STATE_CODES
 
 BIT_PERIOD = 436
 IDLE_CYCLES = 10
@@ -134,7 +134,7 @@ def main():
         )
         vectors_path.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(program)
         expected = [expected_snapshot(model.step(rst_n=False, pin_in=0))]
         expected.extend(expected_snapshot(model.step(pin_in=pin)) for pin in pins)
@@ -241,7 +241,7 @@ def main():
         "# TRACEFORGE v0.2 — UART RX RTL Report",
         "",
         "- Design: `morph_engine_v2`",
-        "- Reference: `MorphISAModelV2`",
+        "- Reference: `MorphISAModel`",
         "- Payload: `0xA6`",
         "- Comparison: cycle-by-cycle state, PC, instruction, pin outputs, shift register, wait counter, timeout and fault",
         f"- Cases passed: {report['summary']['passed']}/{len(results)}",

@@ -1,4 +1,4 @@
-"""Host replay compiler tests against the existing V2 assembler and model."""
+"""Host replay compiler tests against the existing assembler and model."""
 from __future__ import annotations
 
 import sys

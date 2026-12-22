@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(WORK))
 
 import traceforge_uart_rtl as uart
-from sim.reference_model import MorphISAModelV2
+from sim.reference_model import MorphISAModel
 
 NOMINAL = int(uart.BIT_PERIOD)
 IDLE = int(uart.IDLE_CYCLES)
@@ -32,7 +32,7 @@ DELTA_STEP = 1
 DELTAS = list(range(DELTA_MIN, DELTA_MAX + 1, DELTA_STEP))
 SYMBOL_ORDER = ["start", "data0", "data1", "data2", "data3", "data4", "data5", "data6", "data7", "stop"]
 RUN_ID = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"_{os.getpid()}"
-RUN_DIR = WORK / f"uart_aggregate_low_run_fine_sweep_v0_2_{RUN_ID}"
+RUN_DIR = WORK / f"uart_aggregate_low_run_fine_sweep_{RUN_ID}"
 RUN_DIR.mkdir(parents=True, exist_ok=False)
 BUILD_DIR = RUN_DIR / "obj_dir"
 BUILD_DIR.mkdir()
@@ -93,7 +93,7 @@ executable = BUILD_DIR / "Vmorph_engine_v2_diff_tb"
 if not executable.is_file():
     raise RuntimeError(f"Compiled executable is missing: {executable}")
 
-model_expected = MorphISAModelV2()
+model_expected = MorphISAModel()
 model_expected.load_program(program)
 expected_shift = int(minimized_report["minimized"]["expected_shift_register"], 16)
 if expected_shift != EXPECTED_SHIFT:
@@ -110,7 +110,7 @@ def evaluate(delta: int):
     pins = make_low_run_vector(low_cycles)
     PROGRAM_FILE.write_text("".join(f"{word:04x}\n" for word in program + [0] * (64 - len(program))))
     VECTOR_FILE.write_text("".join(f"{pin:02x}\n" for pin in pins))
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(program)
     expected = [uart.expected_snapshot(model.step(rst_n=False, pin_in=0))]
     expected.extend(uart.expected_snapshot(model.step(pin_in=pin)) for pin in pins)
@@ -254,8 +254,8 @@ report = {
     "rtl_model_mismatch_samples": mismatches[:10],
     "cases": ordered_cases,
 }
-json_path = REPORTS / f"uart_aggregate_low_run_fine_sweep_v0_2_{RUN_ID}.json"
-md_path = REPORTS / f"uart_aggregate_low_run_fine_sweep_v0_2_{RUN_ID}.md"
+json_path = REPORTS / f"uart_aggregate_low_run_fine_sweep_{RUN_ID}.json"
+md_path = REPORTS / f"uart_aggregate_low_run_fine_sweep_{RUN_ID}.md"
 json_path.write_text(json.dumps(report, indent=2) + "\n")
 lines = [
     "# TRACEFORGE â€” UART Aggregate Low-Run Boundary Sweep v0.2",

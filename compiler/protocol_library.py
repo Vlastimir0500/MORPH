@@ -21,7 +21,7 @@ Timing sources (nominal values; windows as stated by each document):
   Manchester - IEEE 802.3 convention (0 = high-to-low, 1 = low-to-high at
              mid-bit), 1 Mbit/s for the demonstrations.
 
-Data bytes are compiled into the firmware (LOAD_IMM); MORPH V2 has no runtime
+Data bytes are compiled into the firmware (LOAD_IMM); MORPH has no runtime
 host-to-engine data path, so changing the payload means reprogramming.
 """
 

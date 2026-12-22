@@ -12,11 +12,11 @@ CONTRACT_PATH = ROOT / "protocols" / "edge_timed_release.contract.json"
 EXPECTED_ASSEMBLY_PATH = ROOT / "protocols" / "edge_timed_release.expected.morph"
 
 
-class V2TemporalContractTests(unittest.TestCase):
+class TimingContractTests(unittest.TestCase):
     def setUp(self):
         self.contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
 
-    def test_contract_compiles_to_expected_v2_program_and_passes_scenarios(self):
+    def test_contract_compiles_to_expected_program_and_passes_scenarios(self):
         report = verify_contract(self.contract, str(CONTRACT_PATH))
         expected_source = EXPECTED_ASSEMBLY_PATH.read_text(encoding="utf-8")
         self.assertEqual(report["status"], "PASS")

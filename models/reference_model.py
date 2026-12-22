@@ -28,7 +28,7 @@ class Snapshot:
     executed: str
 
 
-class MorphISAModelV2:
+class MorphISAModel:
     def __init__(self):
         self.memory = [0] * PROGRAM_DEPTH
         self.cycle = 0

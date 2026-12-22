@@ -6,10 +6,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "compiler"))
 from assembler import assemble
 from i2c_write_program import build_program
-from reference_model import MorphISAModelV2
+from reference_model import MorphISAModel
 
 
-class I2CCompilerV2Tests(unittest.TestCase):
+class I2CCompilerTests(unittest.TestCase):
     def test_two_arbitrary_data_bytes_fit_program_memory(self):
         source, words = build_program(0x50, [0xA5, 0x3C])
         self.assertEqual(len(words), 56)
@@ -44,7 +44,7 @@ class I2CCompilerV2Tests(unittest.TestCase):
         self.assertLessEqual(len(words), 64)
 
         # Discover SAMPLE cycles using an all-zero input trace.
-        probe = MorphISAModelV2()
+        probe = MorphISAModel()
         probe.load_program(words)
         sample_cycles = []
 
@@ -74,7 +74,7 @@ class I2CCompilerV2Tests(unittest.TestCase):
             scheduled_inputs[drive_cycle] = 1 << 1
 
         # Replay with the scheduled NACK input.
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(words)
         snapshots = []
         sample_count = 0

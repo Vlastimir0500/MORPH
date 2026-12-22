@@ -12,8 +12,9 @@ help:            ## List the targets
 demo:            ## Run the software demonstration
 	$(PYTHON) scripts/protocol_demo.py
 
-test:            ## Run the model, compiler and RTL differential tests
+test:            ## Run the model, compiler, RTL differential and trace contract tests
 	$(PYTHON) -m pytest -q tests
+	$(PYTHON) -m unittest discover -s traceforge -p 'test_*.py'
 
 cocotb:          ## Run the top-level cocotb suite
 	$(MAKE) -C tinytapeout/test clean

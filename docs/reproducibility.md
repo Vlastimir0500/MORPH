@@ -37,7 +37,7 @@ synthesizer: INFEASIBLE - no integer WAIT assignment satisfies the timing window
 
 | Command | Expected result |
 |:--|:--|
-| `make test` | 1,409 passed |
+| `make test` | 1,409 passed, then 11 passed |
 | `make cocotb` | 31 passed |
 | `make protocols` | 5 passed on RTL, then 5 passed on the signed-off netlist |
 | `make formal` | 2 safety proofs, the timing proof, 6 covers, 7 of 7 false properties refuted |

@@ -8,7 +8,7 @@ from assembler import assemble
 from spi_transmit_program import build_program
 
 
-class SPITxV2Tests(unittest.TestCase):
+class SPITxTests(unittest.TestCase):
     def test_modes_compile_to_compact_programs(self):
         for mode in (1, 2, 3):
             with self.subTest(mode=mode):

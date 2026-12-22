@@ -46,6 +46,9 @@ jobs:
       - name: Run software and RTL differential regressions
         run: python -m pytest -q tests
 
+      - name: Run trace contract unit tests
+        run: python -m unittest discover -s traceforge -p 'test_*.py'
+
       - name: Rebuild post-signoff protocol suite and certificates
         run: |
           python compiler/protocol_library.py --out build/synthesized
@@ -78,7 +81,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: morph-engine-v2-synthesis
+          name: morph-engine-synthesis
           path: build/morph_engine_v2_yosys.log
           if-no-files-found: warn
 

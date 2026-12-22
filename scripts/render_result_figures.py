@@ -36,7 +36,7 @@ def frontier():
     clocks = list(dict.fromkeys(r["clock_mhz"] for r in rows))
     cw, ch, left, top = 38, 30, 250, 60
     body = [f"<text x='{left}' y='24' {FONT} font-size='16' font-weight='bold'>"
-            "Feasibility frontier on the frozen MORPH V2 ISA (certified per cell)</text>"]
+            "Feasibility frontier of the MORPH ISA (certified per cell)</text>"]
     for j, c in enumerate(clocks):
         body.append(f"<text x='{left + j * cw + cw / 2}' y='{top - 8}' {FONT} font-size='11' "
                     f"text-anchor='middle'>{c}</text>")

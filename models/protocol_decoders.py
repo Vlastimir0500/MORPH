@@ -273,9 +273,9 @@ def run_reference_model(words, cycles, pin=0, slave=None, settle_after_halt=2000
     from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from reference_model import MorphISAModelV2
+    from reference_model import MorphISAModel
 
-    model = MorphISAModelV2()
+    model = MorphISAModel()
     model.load_program(list(words))
     levels = []
     line = 1

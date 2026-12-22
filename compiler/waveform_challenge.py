@@ -1,6 +1,6 @@
 """MORPH protocol-neutral digital challenge and independent event oracle.
 
-The oracle never uses the production V2 model to create expected events. It
+The oracle never uses the production model to create expected events. It
 compares an observed top-level or hardware trace against a prior specification.
 The built-in generator is explicitly a *self-test*, never a blind challenge.
 """
@@ -130,7 +130,7 @@ def capture_fixture_from_spec(spec: dict, *, initial_stamp: int = 7) -> dict:
     validate_spec(spec)
     _int(initial_stamp, "initial_stamp", 0, 65535)
     # Hardware captures one changed-mask record per clock, including simultaneous
-    # transitions (which the unchanged V2 replay backend will reject).
+    # transitions (which the unchanged replay backend will reject).
     levels = spec["initial_levels"]
     groups: list[tuple[int, list[dict]]] = []
     for event in spec["events"]:
@@ -245,7 +245,7 @@ def cli(argv: list[str] | None = None) -> int:
     generate = sub.add_parser("generate-selftest", help="create an explicitly synthetic test challenge")
     generate.add_argument("--seed", type=int, required=True)
     generate.add_argument("--output", type=Path, required=True)
-    prepare = sub.add_parser("prepare", help="compile an existing reviewer challenge for V2")
+    prepare = sub.add_parser("prepare", help="compile an existing reviewer challenge")
     prepare.add_argument("challenge", type=Path)
     prepare.add_argument("--capture", type=Path, help="optional actual raw capture JSON to compare")
     prepare.add_argument("--output-dir", type=Path, required=True)
@@ -290,7 +290,7 @@ def cli(argv: list[str] | None = None) -> int:
             "external_blind_challenge_verified": False,
             "notice": "MODEL VALIDATION ONLY; run a separate RTL/gate-level/physical observation and judge",
         })
-        print(f"V2 MODEL-VERIFIED FIRMWARE: {result['report']['instruction_count']} words")
+        print(f"MODEL-VERIFIED FIRMWARE: {result['report']['instruction_count']} words")
         print("NOT YET AN INDEPENDENT PROTOCOL ZERO PASS")
         return 0
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:

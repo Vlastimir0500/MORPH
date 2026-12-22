@@ -45,7 +45,7 @@ def test_pulse_link_protocol_contract_and_model():
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2, 3, 7, 42, 77, 1234, 65535, 0x5EED17, 0xB105D, 0xFFFFFFFF])
-def test_seeded_specs_compile_to_exact_v2_model(seed):
+def test_seeded_specs_compile_to_exact_model(seed):
     spec = generate_selftest_spec(seed)
     assert spec == generate_selftest_spec(seed)
     assert spec["challenge_id"].startswith("SELFTEST-")

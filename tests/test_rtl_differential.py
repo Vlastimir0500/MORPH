@@ -11,11 +11,11 @@ sys.path.insert(0, str(ROOT / "models"))
 
 from assembler import assemble
 from i2c_write_program import build_program
-from reference_model import MorphISAModelV2, STATE_CODES
+from reference_model import MorphISAModel, STATE_CODES
 from timing_contract import run_contract
 
 
-class RTLComparisonV2Tests(unittest.TestCase):
+class RTLComparisonTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if shutil.which("verilator") is None:
@@ -38,14 +38,14 @@ class RTLComparisonV2Tests(unittest.TestCase):
 
     def run_diff_words(self, words, pins):
         if len(words) > 64:
-            self.fail("test program exceeds the V2 program memory")
+            self.fail("test program exceeds the program memory")
 
         program_path = ROOT / "build" / "morph_v2_program.hex"
         vectors_path = ROOT / "build" / "morph_v2_vectors.hex"
         program_path.write_text("".join(f"{word:04x}\n" for word in words + [0] * (64 - len(words))))
         vectors_path.write_text("".join(f"{pin:02x}\n" for pin in pins))
 
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(words)
         expected = [model.step(rst_n=False, pin_in=0)]
         expected.extend(model.step(pin_in=pin) for pin in pins)
@@ -99,7 +99,7 @@ class RTLComparisonV2Tests(unittest.TestCase):
         _, words = build_program(0x50, [0xA5, 0x3C], half_period=2)
 
         # First pass: discover SAMPLE instruction cycles with ACK inputs.
-        probe = MorphISAModelV2()
+        probe = MorphISAModel()
         probe.load_program(words)
         probe.step(rst_n=False, pin_in=0)
 
@@ -131,7 +131,7 @@ class RTLComparisonV2Tests(unittest.TestCase):
             scheduled_inputs = {}
 
         # Second pass: generate the actual pin trace and count executed SAMPLEs.
-        model = MorphISAModelV2()
+        model = MorphISAModel()
         model.load_program(words)
         model.step(rst_n=False, pin_in=0)
 

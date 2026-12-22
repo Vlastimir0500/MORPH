@@ -115,7 +115,7 @@ module morph_engine_v2_tb;
             $fatal(1, "Unexpected fault in conditional branch test");
         $display("PASS: sample-conditioned branch");
 
-        $display("ALL MORPH V2 TESTS PASSED");
+        $display("ALL MORPH TESTS PASSED");
         $finish;
     end
 

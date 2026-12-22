@@ -1,7 +1,7 @@
-"""MORPH generated-replay differential tests against the production V2 RTL.
+"""MORPH generated-replay differential tests against the production RTL.
 
 Executed as part of `python -m pytest -q tests`; Verilator is mandatory for this
-release gate. This invokes the existing V2 cycle-by-cycle RTL comparator.
+release gate. This invokes the existing cycle-by-cycle RTL comparator.
 """
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ def rtl_harness():
     if shutil.which("verilator") is None:
         pytest.fail("MORPH replay-to-RTL gate requires Verilator; do not skip RTL evidence")
     # Reuse the established cycle-by-cycle comparison code, without modifying
-    # the verified V2 core, testbench or simulator model.
-    rtl_diff.RTLComparisonV2Tests.setUpClass()
-    return rtl_diff.RTLComparisonV2Tests(methodName="test_drive_wait_release_halt")
+    # the verified core, testbench or simulator model.
+    rtl_diff.RTLComparisonTests.setUpClass()
+    return rtl_diff.RTLComparisonTests(methodName="test_drive_wait_release_halt")
 
 
 def require_rtl_matches_ir(rtl_harness, ir):

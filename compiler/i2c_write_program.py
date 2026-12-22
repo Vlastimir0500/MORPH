@@ -8,7 +8,7 @@ def build_source(address, data_bytes, half_period=58):
     if not isinstance(address, int) or not 0 <= address <= 0x7F:
         raise ValueError("I2C address must be a 7-bit integer from 0 to 127")
     if not isinstance(data_bytes, (list, tuple)) or not 1 <= len(data_bytes) <= 2:
-        raise ValueError("this V2 program supports one or two payload bytes")
+        raise ValueError("this program supports one or two payload bytes")
     if not isinstance(half_period, int) or not 1 <= half_period <= 255:
         raise ValueError("half_period must be from 1 to 255")
     for value in data_bytes:

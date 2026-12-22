@@ -54,7 +54,7 @@ SCOPE_NOTICES = (
     "Model/RTL verification is not fabricated silicon validation",
     "The captured protocol has a maximum of eight source events",
     "16-bit timestamp wrap can make long intervals ambiguous",
-    "Simultaneous multi-pin transitions are unsupported by the current V2 ISA",
+    "Simultaneous multi-pin transitions are unsupported by the current ISA",
     "A blind external Protocol Zero challenge has not been evidenced",
     "No measured silicon power, frequency, electrical compliance or MTBF",
 )

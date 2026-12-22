@@ -174,7 +174,7 @@ def firmware_audit():
             rad = 3 + 2.2 * math.log2(n + 1)
             s.add(f'<circle cx="{lx(g):.1f}" cy="{y + 17}" r="{rad:.1f}" fill="{CYAN}" opacity="0.75"/>')
     s.text(40, H - 34, "Dot area grows with the number of occurrences. UART RX is input-driven (no fixed output "
-           "gaps); the legacy edge_timed_release.morph", 11.5, STEEL)
+           "gaps); the prototype edge_timed_release.morph", 11.5, STEEL)
     s.text(40, H - 16, "uses an older EDGE syntax and is skipped by the audit. Source: reports/protocol-benchmarks.csv "
            "(rows firmware_audit).", 11.5, STEEL)
     return s.save("firmware-audit.svg")
